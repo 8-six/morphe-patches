@@ -38,6 +38,11 @@ The patch "Google spam check" adds a setting that asks Google about each caller 
 - The call waits a maximum of 3 seconds for the answer.
 - In a test, Google knew no spam number that was not in the list. The test used 110 numbers.
 
+### Connect the keypad and the filters
+
+Open the settings of Phone and select "Connected groups". The page changes the keypad, the filters above the calls, the
+space between the parts and their corners. The connected keypad needs Android 13.
+
 ## Gboard
 
 GIFs, stickers and translation need network access, so a patch hides them. Voice typing with the Google app does not
