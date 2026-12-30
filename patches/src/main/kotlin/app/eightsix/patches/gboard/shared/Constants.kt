@@ -14,7 +14,7 @@ internal val COMPATIBILITY_GBOARD = Compatibility(
     apkFileType = ApkFileType.APK,
     appIconColor = 0x1A73E8,
     targets = listOf(
-        // Experimental until the patched app has run on a phone.
+        // Experimental, because the tests use one phone only.
         AppTarget(version = "18.8.4.1022711984-release-arm64-v8a", isExperimental = true, minSdk = 28),
     ),
 )
