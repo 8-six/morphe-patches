@@ -2,10 +2,10 @@ package app.eightsix.extension.gboard.groups;
 
 /** A part of the keyboard that has its own switch in the settings. */
 enum Part {
-    KEYS("keys", "Keys"),
-    POPUPS("popups", "Letters of a long press"),
-    TOOLBAR("toolbar", "Toolbar"),
-    SUGGESTIONS("suggestions", "Suggestions"),
+    KEYS("keys", "Connect the keys"),
+    POPUPS("popups", "Connect the letters of a long press"),
+    TOOLBAR("toolbar", "Connect the buttons"),
+    SUGGESTIONS("suggestions", "Connect the suggestions"),
     MENU("menu", "Feature menu"),
     CLIPBOARD("clipboard", "Clipboard"),
     CLIPBOARD_BAR("clipboard_bar", "Buttons above the clipboard"),

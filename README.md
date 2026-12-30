@@ -95,8 +95,11 @@ If you turn off voice typing, the other buttons use the space of the microphone.
 
 ### Change the connected groups
 
-Open the settings of Gboard and select "Patch settings". The page changes each part of the keyboard, the space between
-the parts and their corners. It can also divide the toolbar with separators.
+Open the settings of Gboard and select "Patch settings". The page changes each part of the keyboard. "Groups of buttons"
+divides the toolbar, and "Spaces and corners" shows the result before you save it.
+
+The connected keys replace the key shape of the theme. To use the shape that you select on the theme page, turn off
+"Connect the keys".
 
 Themes without key borders keep their keys as they are.
 
