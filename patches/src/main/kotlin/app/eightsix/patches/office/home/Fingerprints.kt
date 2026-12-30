@@ -4,6 +4,8 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterWithin
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
+import app.morphe.patcher.resource.ResourceType
+import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
@@ -38,5 +40,17 @@ internal object OpenHelpFingerprint : Fingerprint(
                 "Landroid/app/Activity;", "L", "Ljava/lang/String;", "Landroid/net/Uri;", "Ljava/util/Map;",
             ),
         ),
+    ),
+)
+
+/** Tells that a CSV file does not keep the format. If the phone is online, it can convert the file to a Google Sheet. */
+internal object ShowCsvWarningFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        opcode(Opcode.INVOKE_INTERFACE),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterWithin(1)),
+        opcode(Opcode.IF_EQZ, location = MatchAfterWithin(1)),
+        resourceLiteral(ResourceType.STRING, "ocm_sheets_convert", location = MatchAfterWithin(5)),
+        methodCall(name = "setCanceledOnTouchOutside"),
     ),
 )

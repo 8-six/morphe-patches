@@ -10,6 +10,7 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.returnEarly
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 private const val SHEETS_ACTIVITY = "Lcom/google/android/apps/docs/editors/ritz/RitzActivity;"
 
@@ -30,9 +31,18 @@ val hideOnlineFeaturesPatch = patch(
             addSaveAsFingerprint(isAccountForbidden).run {
                 method.replaceInstruction(instructionMatches[1].index, "nop")
             }
+            hideConversion()
         }
 
         hideHelp()
+    }
+}
+
+private fun hideConversion() {
+    ShowCsvWarningFingerprint.run {
+        val isOnline = instructionMatches[1]
+        val register = isOnline.getInstruction<OneRegisterInstruction>().registerA
+        method.replaceInstruction(isOnline.index, "const/4 v$register, 0x0")
     }
 }
 
