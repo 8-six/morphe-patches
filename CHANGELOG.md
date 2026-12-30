@@ -1,3 +1,27 @@
+## [1.3.0](https://github.com/8-six/morphe-patches/compare/v1.2.0...v1.3.0) (2026-12-30)
+
+### Features
+
+* **gboard:** Download the dictionaries in the app ([00d3b0b](https://github.com/8-six/morphe-patches/commit/00d3b0b3ad9d947e032f1389309e8445b25c61e0))
+* **gboard:** Hide the empty space of the microphone ([45d6e31](https://github.com/8-six/morphe-patches/commit/45d6e3176378172a20a17aa323e51d0451cfc1ab))
+* **office:** Add offline patches for Google Docs and Google Sheets ([e05aaae](https://github.com/8-six/morphe-patches/commit/e05aaae8693590293c5cdf7414481de52f1cc29f))
+* **office:** Draw the format bar as connected groups ([5d116d6](https://github.com/8-six/morphe-patches/commit/5d116d6003521756b9d1bcf1f415279fe8c45777))
+* **office:** Hide the functions that need a Google account ([3d9bcbf](https://github.com/8-six/morphe-patches/commit/3d9bcbf284822ab12c55b4969a661f1090b6d46e))
+* **office:** Open a home page that does not need an account ([f9fd8b6](https://github.com/8-six/morphe-patches/commit/f9fd8b68ac2548ec8346f5faa859d9edf8dbc5b7))
+* Put the settings of the patches on one page ([87a1a87](https://github.com/8-six/morphe-patches/commit/87a1a8749871db997e755432913c941efe6ff2db))
+
+### Bug Fixes
+
+* **office:** Remove the Google button from the CSV warning ([4a18061](https://github.com/8-six/morphe-patches/commit/4a18061af9ad1e40e89b2d9094d9b9fdc2710899))
+* **shared:** Keep the pages clear of the navigation bar ([19a7f38](https://github.com/8-six/morphe-patches/commit/19a7f383b16627389d837f8ba8427d251fed123e))
+* **shared:** Keep the style of the pages after a rotation ([0d8f6e4](https://github.com/8-six/morphe-patches/commit/0d8f6e47ff86fb12084568d70214ed83e5eb8a5c))
+
+### Performance Improvements
+
+* **gboard:** Style the keyboard only when it changes ([e4325ca](https://github.com/8-six/morphe-patches/commit/e4325ca4fb2fefafd10d0d168c841d43df91e31a))
+* **gboard:** Vibrate without a delay for the keys ([344f9f8](https://github.com/8-six/morphe-patches/commit/344f9f8c79283d1d743dd150212a12bd792176e1))
+* **phone:** Read the spam list with one compiled pattern ([c065502](https://github.com/8-six/morphe-patches/commit/c0655023768ceb2fa74f86518a6be7fd689cdbe5))
+
 ## [1.2.0](https://github.com/8-six/morphe-patches/compare/v1.1.0...v1.2.0) (2026-12-30)
 
 ### Features
