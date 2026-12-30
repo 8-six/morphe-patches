@@ -1,3 +1,15 @@
+## [1.5.0](https://github.com/8-six/morphe-patches/compare/v1.4.1...v1.5.0) (2026-12-30)
+
+### Features
+
+* **gboard:** Download the image themes of the theme page ([56dfc03](https://github.com/8-six/morphe-patches/commit/56dfc036e187e6586dc5e870e248edb91b564ff9))
+* **gboard:** Show the groups in the settings before you save them ([a7a3df5](https://github.com/8-six/morphe-patches/commit/a7a3df50ffe453e3eaad22b7900eb1c6f2e7d0a1))
+* **gboard:** Show the toolbar with its icons in the group settings ([9c85772](https://github.com/8-six/morphe-patches/commit/9c85772aa09e64ee427733d63355e0f883e9476a))
+
+### Bug Fixes
+
+* **gboard:** Keep the suggestions in one group ([e047098](https://github.com/8-six/morphe-patches/commit/e047098d572791862b311fdc6940981901c5715d))
+
 ## [1.4.1](https://github.com/8-six/morphe-patches/compare/v1.4.0...v1.4.1) (2026-12-30)
 
 ### Bug Fixes
