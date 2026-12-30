@@ -6,9 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
 import android.text.Editable;
@@ -27,6 +25,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import app.eightsix.extension.gboard.dictionaries.DictionaryCatalog.Dictionary;
+
+import app.eightsix.extension.gboard.SettingsPage;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -53,26 +53,7 @@ public final class DictionariesPage extends Fragment {
 
     /** Called when the activity is created. Returns false if it was not opened for this page. */
     public static boolean show(Activity activity) {
-        if (!ACTION.equals(activity.getIntent().getAction())) return false;
-
-        // The theme of the activity is translucent and has no title.
-        activity.setTheme(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                ? android.R.style.Theme_DeviceDefault_DayNight
-                : android.R.style.Theme_DeviceDefault_Light);
-        activity.setTitle("Dictionary downloads");
-        int nightMode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        boolean isNight = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                && nightMode == Configuration.UI_MODE_NIGHT_YES;
-        // The theme does not set the color of the icons in the status bar.
-        if (!isNight) {
-            activity.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        }
-        if (activity.getFragmentManager().findFragmentByTag(TAG) == null) {
-            activity.getFragmentManager().beginTransaction()
-                    .add(android.R.id.content, new DictionariesPage(), TAG)
-                    .commit();
-        }
-        return true;
+        return SettingsPage.show(activity, ACTION, "Dictionary downloads", DictionariesPage::new);
     }
 
     @Override

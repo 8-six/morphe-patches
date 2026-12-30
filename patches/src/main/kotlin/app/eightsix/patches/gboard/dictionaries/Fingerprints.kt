@@ -15,9 +15,3 @@ internal object OpenDownloadConnectionFingerprint : Fingerprint(
         string("Missing INTERNET permission, can't start download"),
     ),
 )
-
-internal object GoogleApiActivityOnCreateFingerprint : Fingerprint(
-    definingClass = "Lcom/google/android/gms/common/api/GoogleApiActivity;",
-    name = "onCreate",
-    filters = listOf(methodCall(definingClass = "Landroid/app/Activity;", name = "onCreate")),
-)
