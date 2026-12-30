@@ -2,63 +2,47 @@ package app.eightsix.extension.gboard.groups;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.preference.ListPreference;
 import android.preference.MultiSelectListPreference;
 import android.preference.PreferenceCategory;
-import android.preference.PreferenceFragment;
-import android.preference.PreferenceScreen;
-import android.preference.SwitchPreference;
 
+import app.eightsix.extension.shared.PreferencePage;
 import app.eightsix.extension.shared.SettingsPage;
 
-@SuppressWarnings({"deprecation", "unused"}) // Gboard has its own copy of AndroidX, under other names.
-public final class GroupsPage extends PreferenceFragment {
+@SuppressWarnings({"deprecation", "unused"}) // Only the patched app calls the page.
+public final class GroupsPage extends PreferencePage {
     /** Called when the activity is created. Returns false if it was not opened for this page. */
     public static boolean show(Activity activity) {
         return SettingsPage.show(activity, "app.eightsix.GROUPS", "Connected groups", GroupsPage::new);
     }
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        getPreferenceManager().setSharedPreferencesName(GroupSettings.FILE);
-        PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(getActivity());
-        setPreferenceScreen(screen);
+    public GroupsPage() {
+        super(GroupSettings.FILE);
+    }
 
-        PreferenceCategory parts = category(screen, "Parts");
+    @Override
+    protected void addSettings() {
+        PreferenceCategory parts = category("Parts");
         for (Part part : Part.values()) toggle(parts, part.key, part.title, null);
 
-        PreferenceCategory keys = category(screen, "Keys");
+        PreferenceCategory keys = category("Keys");
         toggle(keys, GroupSettings.FILL, "Fill the short rows",
                 "Makes the first and the last key of a short row wider");
         toggle(keys, GroupSettings.BY_COLOR, "Group the keys by color",
                 "Connects only the keys that have the same color");
 
-        PreferenceCategory toolbar = category(screen, "Toolbar");
+        PreferenceCategory toolbar = category("Toolbar");
         separators(toolbar);
-        choice(toolbar, GroupSettings.SEPARATOR, "Space at a separator", "4", "8", "12", "16");
+        sizes(toolbar, GroupSettings.SEPARATOR, "Space at a separator", "4", "8", "12", "16");
 
-        PreferenceCategory shape = category(screen, "Shape");
-        choice(shape, GroupSettings.GAP, "Space between the parts", "1", "2", "3", "4", "6");
-        choice(shape, GroupSettings.INNER, "Inner corners", "0", "2", "4", "6", "8", "12");
-        choice(shape, GroupSettings.OUTER, "Outer corners", "8", "12", "16", "20", "28");
+        PreferenceCategory shape = category("Shape");
+        sizes(shape, GroupSettings.GAP, "Space between the parts", "1", "2", "3", "4", "6");
+        sizes(shape, GroupSettings.INNER, "Inner corners", "0", "2", "4", "6", "8", "12");
+        sizes(shape, GroupSettings.OUTER, "Outer corners", "8", "12", "16", "20", "28");
     }
 
-    private PreferenceCategory category(PreferenceScreen screen, String title) {
-        PreferenceCategory category = new PreferenceCategory(getActivity());
-        category.setTitle(title);
-        screen.addPreference(category);
-        return category;
-    }
-
-    private void toggle(PreferenceCategory category, String key, String title, String summary) {
-        SwitchPreference preference = new SwitchPreference(getActivity());
-        preference.setKey(key);
-        preference.setTitle(title);
-        preference.setSummary(summary);
-        preference.setDefaultValue(true);
-        category.addPreference(preference);
+    @Override
+    protected int defaultSize(String key) {
+        return GroupSettings.defaultSize(key);
     }
 
     private void separators(PreferenceCategory category) {
@@ -84,20 +68,6 @@ public final class GroupsPage extends PreferenceFragment {
         }
         preference.setEntries(entries);
         preference.setEntryValues(values);
-        category.addPreference(preference);
-    }
-
-    private void choice(PreferenceCategory category, String key, String title, String... values) {
-        ListPreference preference = new ListPreference(getActivity());
-        String[] labels = new String[values.length];
-        for (int i = 0; i < values.length; i++) labels[i] = values[i] + " dp";
-        preference.setKey(key);
-        preference.setTitle(title);
-        preference.setDialogTitle(title);
-        preference.setEntries(labels);
-        preference.setEntryValues(values);
-        preference.setDefaultValue(String.valueOf(GroupSettings.defaultSize(key)));
-        preference.setSummary("%s");
         category.addPreference(preference);
     }
 }
