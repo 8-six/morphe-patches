@@ -13,6 +13,7 @@ import android.os.LocaleList;
 import android.os.Looper;
 import android.os.Process;
 import android.preference.Preference;
+import android.preference.PreferenceCategory;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.format.Formatter;
@@ -71,12 +72,12 @@ public final class DictionariesPage extends Fragment {
     }
 
     /** Adds the entry that opens this page. */
-    public static void addTo(PreferencePage page) {
+    public static void addTo(PreferencePage page, PreferenceCategory category) {
         Preference entry = new Preference(page.getActivity());
-        entry.setTitle("Download a dictionary");
+        entry.setTitle("Dictionaries");
         entry.setSummary(summary(page.getActivity()));
         entry.setIntent(SettingsPage.intent(page.getActivity(), ACTION));
-        page.category("Dictionaries").addPreference(entry);
+        category.addPreference(entry);
     }
 
     private static String summary(Context context) {
@@ -84,7 +85,7 @@ public final class DictionariesPage extends Fragment {
         for (Dictionary dictionary : catalog(context).dictionaries) {
             if (dictionary.file.exists()) names.add(dictionary.displayName());
         }
-        return names.isEmpty() ? "Gboard uses the languages that are in the app" : String.join(", ", names);
+        return names.isEmpty() ? "Download the words of a language" : "On the phone: " + String.join(", ", names);
     }
 
     private static DictionaryCatalog catalog(Context context) {
@@ -217,7 +218,7 @@ public final class DictionariesPage extends Fragment {
         new Thread(() -> {
             String result;
             try {
-                DictionaryServer.download(catalog, dictionary);
+                catalog.download(dictionary);
                 hasNew = true;
                 result = dictionary.displayName() + " is ready";
             } catch (IOException exception) {

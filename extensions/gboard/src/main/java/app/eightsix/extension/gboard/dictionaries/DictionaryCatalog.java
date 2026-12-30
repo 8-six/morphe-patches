@@ -2,15 +2,20 @@ package app.eightsix.extension.gboard.dictionaries;
 
 import android.content.Context;
 
+import app.eightsix.extension.gboard.downloads.GoogleFiles;
+import app.eightsix.extension.gboard.downloads.LocalConnection;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -19,7 +24,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** The dictionaries of Google for this version of Gboard, and which of them are on the phone. */
-final class DictionaryCatalog {
+public final class DictionaryCatalog {
     private static final String ASSET = "eightsix/dictionaries.json";
 
     private static DictionaryCatalog instance;
@@ -32,7 +37,7 @@ final class DictionaryCatalog {
         this.directory = directory;
     }
 
-    static synchronized DictionaryCatalog get(Context context) throws IOException {
+    public static synchronized DictionaryCatalog get(Context context) throws IOException {
         if (instance == null) instance = read(context);
         return instance;
     }
@@ -46,10 +51,30 @@ final class DictionaryCatalog {
                 String tag = tags.next();
                 dictionaries.add(new Dictionary(tag, manifests.getJSONObject(tag), directory));
             }
+        } catch (FileNotFoundException exception) {
+            // The patch "Download dictionaries" adds the file.
         } catch (JSONException exception) {
             throw new IOException(ASSET, exception);
         }
         return new DictionaryCatalog(dictionaries, directory);
+    }
+
+    /** Returns null if the file is not on the phone. */
+    public HttpURLConnection find(String url) throws IOException {
+        for (Dictionary dictionary : dictionaries) {
+            boolean isManifest = url.contains("-perlang/" + dictionary.languageTag + ".json");
+            if (!isManifest && !url.equals(dictionary.url) || !dictionary.file.exists()) continue;
+            return isManifest
+                    ? new LocalConnection(url, dictionary.manifest)
+                    : new LocalConnection(url, dictionary.file);
+        }
+        return null;
+    }
+
+    void download(Dictionary dictionary) throws IOException {
+        try (InputStream input = GoogleFiles.open(dictionary.url)) {
+            if (add(input) != dictionary) throw new IOException("The file is not the one of the catalog");
+        }
     }
 
     private static String readText(InputStream input) throws IOException {

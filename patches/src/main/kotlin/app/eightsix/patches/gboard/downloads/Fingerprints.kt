@@ -1,4 +1,4 @@
-package app.eightsix.patches.gboard.dictionaries
+package app.eightsix.patches.gboard.downloads
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall

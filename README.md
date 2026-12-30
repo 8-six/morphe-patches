@@ -72,11 +72,19 @@ work.
 ### Install a dictionary
 
 1. Open the settings of Gboard and select "Patch settings".
-2. Select "Download a dictionary" and then the language.
+2. Select "Dictionaries" and then the language.
 3. Go back when the page shows "On the phone". The keyboard restarts with the dictionary.
 
-Gboard connects only to the server with the dictionaries, and only when you select a language. Google gets the language
-and the IP address. If you already have the file, select "Import files".
+Gboard connects to Google only when you select a download. Google gets the language and the IP address. If you already
+have the file of a dictionary, select "Import files".
+
+### Get the image themes
+
+Gboard normally downloads the landscapes and the gradients of its theme page one at a time. To get all 65 themes:
+
+1. Open the settings of Gboard and select "Patch settings".
+2. Select "Image themes" and wait until the page shows "On the phone". The download has 5 MB.
+3. Go back and open the theme page of Gboard, which works without network access from then on.
 
 ### Replace the microphone
 
