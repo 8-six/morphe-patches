@@ -14,11 +14,23 @@ Android 14.
 
 Set the patched app as the default phone app. The tests used simulated calls, so calls with a SIM card are not tested.
 
-Without network access, Phone does not show the name of a business that is not in the contacts. It also does not
-download the list of spam numbers.
+Without network access, Phone does not show the name of a business that is not in the contacts.
 
 The recording of calls works only in a mounted app, because Android lets only an app of the system hear a call. The test
 made a file, but a simulated call has no sound to record.
+
+### Stop spam calls
+
+Open the settings of Phone and select "Spam protection". At first, the page blocks numbers that start with 0303 and
+numbers that the network reports as false. A blocked call does not ring. It shows a silent notification, which has a
+button to allow the number.
+
+Contacts and numbers that you called always pass. This rule is not tested yet.
+
+The patch "Google spam list" adds the list of Google to the page, where it is off at first:
+
+- Phone downloads about 0.4 MB for each update. The list for Brazil has about 150,000 numbers.
+- The request contains the country. Google also gets the IP address, but not the number of a caller.
 
 ## Gboard
 
