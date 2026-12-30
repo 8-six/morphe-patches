@@ -1,3 +1,18 @@
+## [1.2.0](https://github.com/8-six/morphe-patches/compare/v1.1.0...v1.2.0) (2026-12-30)
+
+### Features
+
+* **phone:** Add a patch that records calls in a mounted app ([d840174](https://github.com/8-six/morphe-patches/commit/d840174198dd7797e927e6876d0920c43b109879))
+* **phone:** Add a setting that asks Google about unknown callers ([a8a2c6a](https://github.com/8-six/morphe-patches/commit/a8a2c6a3216a1a4e8fa8f4cca5051aa8e2ea73c7))
+* **phone:** Add patches that keep Phone by Google offline ([5edc577](https://github.com/8-six/morphe-patches/commit/5edc5770e291df905b51a7f46cccaac331130bd4))
+* **phone:** Draw the keypad and the filters as connected groups ([30d3845](https://github.com/8-six/morphe-patches/commit/30d3845e7a7455356245a955bbc9b0fd77662f09))
+* **phone:** Stop spam calls with rules and a list on the phone ([fc64b25](https://github.com/8-six/morphe-patches/commit/fc64b25c30d24d2138dcb9d74eff2efdf9cada13))
+* Show the settings pages as connected cards ([c96c560](https://github.com/8-six/morphe-patches/commit/c96c560b11d887d05cebe0ba655a011f55d6cb6b))
+
+### Bug Fixes
+
+* **phone:** Show the spam page together with the other settings ([d215168](https://github.com/8-six/morphe-patches/commit/d21516870e3a4dd6149b09a4fe8c3680ee935752))
+
 ## [1.1.0](https://github.com/8-six/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-30)
 
 ### Features
