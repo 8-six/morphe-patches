@@ -10,7 +10,7 @@ import android.preference.PreferenceFragment;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
 
-import app.eightsix.extension.gboard.SettingsPage;
+import app.eightsix.extension.shared.SettingsPage;
 
 @SuppressWarnings({"deprecation", "unused"}) // Gboard has its own copy of AndroidX, under other names.
 public final class GroupsPage extends PreferenceFragment {

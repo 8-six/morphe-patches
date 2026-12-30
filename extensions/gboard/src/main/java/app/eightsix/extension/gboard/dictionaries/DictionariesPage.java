@@ -26,7 +26,7 @@ import android.widget.Toast;
 
 import app.eightsix.extension.gboard.dictionaries.DictionaryCatalog.Dictionary;
 
-import app.eightsix.extension.gboard.SettingsPage;
+import app.eightsix.extension.shared.SettingsPage;
 
 import java.io.File;
 import java.io.FileOutputStream;

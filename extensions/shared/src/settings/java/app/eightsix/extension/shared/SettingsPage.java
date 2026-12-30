@@ -1,4 +1,4 @@
-package app.eightsix.extension.gboard;
+package app.eightsix.extension.shared;
 
 import android.app.Activity;
 import android.app.Fragment;
@@ -8,7 +8,7 @@ import android.view.View;
 
 import java.util.function.Supplier;
 
-@SuppressWarnings("deprecation") // Gboard has its own copy of AndroidX, under other names.
+@SuppressWarnings("deprecation") // The apps have their own copy of AndroidX, under other names.
 public final class SettingsPage {
     private SettingsPage() {
     }
