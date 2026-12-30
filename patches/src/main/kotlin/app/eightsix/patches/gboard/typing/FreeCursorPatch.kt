@@ -12,10 +12,10 @@ val freeCursorPatch = patch(
     compatibleWith(COMPATIBILITY_GBOARD)
 
     execute {
+        // Without `free_cursor_trackpadlike`, because a quick swipe on the space bar then does not move the cursor.
         forceFlags(
             "free_cursor" to true,
             "free_cursor_lock_mode" to true,
-            "free_cursor_trackpadlike" to true,
         )
     }
 }
