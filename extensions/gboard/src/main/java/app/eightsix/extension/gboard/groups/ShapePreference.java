@@ -4,8 +4,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
 import android.os.Bundle;
 import android.preference.DialogPreference;
 import android.view.View;
@@ -134,12 +132,11 @@ final class ShapePreference extends DialogPreference {
     private final class Preview extends View {
         private static final int KEYS_IN_ROW = 6;
 
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
+        private final SegmentPainter painter;
 
         Preview(Context context) {
             super(context);
-            paint.setColor(CardColor.get(context));
+            painter = new SegmentPainter(context);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
@@ -167,14 +164,8 @@ final class ShapePreference extends DialogPreference {
             }
         }
 
-        /** The corners go clockwise from the top left. */
         private void draw(Canvas canvas, float left, float top, float right, float bottom, boolean... areOuter) {
-            float gap = (float) dp(sizes[0]) / 2;
-            float[] corners = new float[8];
-            for (int i = 0; i < 8; i++) corners[i] = dp(areOuter[i / 2] ? sizes[2] : sizes[1]);
-            path.rewind();
-            path.addRoundRect(left + gap, top + gap, right - gap, bottom - gap, corners, Path.Direction.CW);
-            canvas.drawPath(path, paint);
+            painter.draw(canvas, left, top, right, bottom, dp(sizes[0]), dp(sizes[1]), dp(sizes[2]), areOuter);
         }
     }
 }

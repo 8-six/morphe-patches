@@ -1,25 +1,33 @@
 package app.eightsix.extension.gboard.groups;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.os.Build;
+import android.os.Bundle;
 import android.preference.DialogPreference;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.HashSet;
 import java.util.Set;
 
-/** Shows the buttons of the toolbar as the groups that they make. A tap divides or joins them after a button. */
+/** Shows the toolbar with its icons. A button below each pair of buttons separates or joins them. */
 @SuppressWarnings("deprecation") // Gboard has its own copy of AndroidX, under other names.
 final class ToolbarGroupsPreference extends DialogPreference {
     private Set<String> separators = new HashSet<>();
+    private GroupSettings settings;
 
     ToolbarGroupsPreference(Context context) {
         super(context);
@@ -65,66 +73,81 @@ final class ToolbarGroupsPreference extends DialogPreference {
     protected View onCreateDialogView() {
         separators = saved();
         Context context = getContext();
-        int side = dp(24);
+        settings = new GroupSettings(context);
+        String[] names = buttons();
+
+        LinearLayout page = new LinearLayout(context);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(20), dp(20), dp(20), dp(8));
+
+        Toolbar toolbar = new Toolbar(context, names.length);
+        page.addView(toolbar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
+
+        // With half of a button at each end, each switch is below the line between two buttons.
+        LinearLayout switches = new LinearLayout(context);
+        switches.addView(new View(context), new LinearLayout.LayoutParams(0, 1, 0.5f));
+        for (int position = 1; position < names.length; position++) {
+            String key = String.valueOf(position);
+            String pair = names[position - 1] + ", " + names[position];
+            TextView button = new TextView(context);
+            button.setTag(key);
+            button.setTextSize(18);
+            button.setGravity(Gravity.CENTER);
+            button.setOnClickListener(view -> {
+                if (!separators.remove(key)) separators.add(key);
+                show(button, pair);
+                toolbar.invalidate();
+            });
+            show(button, pair);
+            switches.addView(button, new LinearLayout.LayoutParams(0, dp(48), 1));
+        }
+        switches.addView(new View(context), new LinearLayout.LayoutParams(0, 1, 0.5f));
+        page.addView(switches);
 
         TextView help = new TextView(context);
-        help.setText("Tap a button to divide the toolbar after it. Tap it again to join the groups.");
-        help.setPadding(0, 0, 0, dp(16));
-
-        LinearLayout rows = new LinearLayout(context);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        rows.setPadding(side, dp(8), side, dp(8));
-        rows.addView(help);
-        String[] names = buttons();
-        for (int i = 0; i < names.length; i++) {
-            String position = String.valueOf(i + 1);
-            TextView row = new TextView(context, null, 0, android.R.style.TextAppearance_DeviceDefault_Medium);
-            row.setText(names[i]);
-            row.setTextSize(16);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinHeight(dp(52));
-            row.setPadding(dp(16), dp(8), dp(16), dp(8));
-            // Nothing follows the last button.
-            if (i < names.length - 1) {
-                row.setOnClickListener(view -> {
-                    if (!separators.remove(position)) separators.add(position);
-                    shape(rows);
-                });
-            }
-            rows.addView(row, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-        shape(rows);
-
-        ScrollView scroll = new ScrollView(context);
-        scroll.addView(rows);
-        return scroll;
+        help.setText("+ separates two buttons. − joins them.");
+        help.setGravity(Gravity.CENTER);
+        help.setPadding(0, dp(8), 0, 0);
+        page.addView(help);
+        return page;
     }
 
-    /** The first child is the help. */
-    private void shape(LinearLayout rows) {
-        int color = CardColor.get(getContext());
-        ColorStateList pressed = ColorStateList.valueOf(
-                CardColor.attribute(getContext(), android.R.attr.colorControlHighlight));
-        int count = rows.getChildCount() - 1;
-        for (int position = 1; position <= count; position++) {
-            boolean isFirst = position == 1 || separators.contains(String.valueOf(position - 1));
-            boolean isLast = position == count || separators.contains(String.valueOf(position));
-            float top = dp(isFirst ? 20 : 4);
-            float bottom = dp(isLast ? 20 : 4);
-            GradientDrawable card = new GradientDrawable();
-            card.setColor(color);
-            card.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
+    /** The circle is full where a group ends. */
+    private void show(TextView button, String pair) {
+        boolean isSeparated = separators.contains((String) button.getTag());
+        int accent = CardColor.attribute(getContext(), android.R.attr.colorAccent);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setCornerRadius(dp(14));
+        if (isSeparated) circle.setColor(accent);
+        else circle.setStroke(dp(1), accent);
+        int highlight = CardColor.attribute(getContext(), android.R.attr.colorControlHighlight);
+        button.setText(isSeparated ? "−" : "+");
+        button.setTextColor(isSeparated
+                ? CardColor.attribute(getContext(), android.R.attr.colorBackground)
+                : accent);
+        button.setBackground(new InsetDrawable(
+                new RippleDrawable(ColorStateList.valueOf(highlight), circle, null), dp(3), dp(10), dp(3), dp(10)));
+        button.setPadding(0, 0, 0, 0);
+        button.setContentDescription((isSeparated ? "Join: " : "Separate: ") + pair);
+    }
 
-            View row = rows.getChildAt(position);
-            row.setBackground(new RippleDrawable(pressed, card, null));
-            LinearLayout.LayoutParams layout = (LinearLayout.LayoutParams) row.getLayoutParams();
-            layout.bottomMargin = dp(position == count ? 0 : isLast ? 16 : 2);
-            row.setLayoutParams(layout);
-            if (position < count && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                row.setStateDescription(isLast ? "A group ends here" : "Joined to the next button");
+    @Override
+    protected void onPrepareDialogBuilder(AlertDialog.Builder builder) {
+        builder.setNeutralButton("Reset", null);
+    }
+
+    @Override
+    protected void showDialog(Bundle state) {
+        super.showDialog(state);
+        AlertDialog dialog = (AlertDialog) getDialog();
+        // The listener of the builder would close the dialog.
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> {
+            for (String key : new HashSet<>(separators)) {
+                View view = dialog.getWindow().getDecorView().findViewWithTag(key);
+                if (view == null) separators.remove(key);
+                else view.performClick();
             }
-        }
+        });
     }
 
     @Override
@@ -136,5 +159,48 @@ final class ToolbarGroupsPreference extends DialogPreference {
 
     private int dp(int size) {
         return Math.round(size * getContext().getResources().getDisplayMetrics().density);
+    }
+
+    private final class Toolbar extends View {
+        private final SegmentPainter painter;
+        private final Paint iconPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final RectF area = new RectF();
+        private final Bitmap[] icons;
+        private final int count;
+
+        Toolbar(Context context, int count) {
+            super(context);
+            this.count = count;
+            painter = new SegmentPainter(context);
+            icons = settings.icons(count);
+            iconPaint.setColorFilter(new PorterDuffColorFilter(
+                    CardColor.attribute(context, android.R.attr.textColorPrimary), PorterDuff.Mode.SRC_IN));
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        private boolean isEnd(int position) {
+            return position == 0 || position == count || separators.contains(String.valueOf(position));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float width = (float) getWidth() / count;
+            float gap = settings.size(GroupSettings.GAP);
+            float half = Math.max(0, settings.size(GroupSettings.SEPARATOR) - gap) / 2;
+            float icon = Math.min(dp(22), width - dp(10));
+            for (int i = 0; i < count; i++) {
+                boolean isStart = isEnd(i);
+                boolean isEnd = isEnd(i + 1);
+                float left = i * width + (isStart && i > 0 ? half : 0);
+                float right = (i + 1) * width - (isEnd && i < count - 1 ? half : 0);
+                painter.draw(canvas, left, 0, right, getHeight(), gap, settings.size(GroupSettings.INNER),
+                        settings.size(GroupSettings.OUTER), isStart, isEnd, isEnd, isStart);
+                if (icons[i] == null) continue;
+                float x = (left + right - icon) / 2;
+                float y = (getHeight() - icon) / 2;
+                area.set(x, y, x + icon, y + icon);
+                canvas.drawBitmap(icons[i], null, area, iconPaint);
+            }
+        }
     }
 }

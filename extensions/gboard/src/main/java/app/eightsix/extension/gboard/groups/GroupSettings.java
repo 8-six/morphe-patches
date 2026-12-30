@@ -3,7 +3,18 @@ package app.eightsix.extension.gboard.groups;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.util.Base64;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
 
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,8 +31,10 @@ final class GroupSettings {
     static final String INNER = "inner";
     static final String OUTER = "outer";
 
-    /** The names of the buttons in the toolbar, for the list of separators. */
+    /** The names of the buttons in the toolbar. */
     static final String BUTTONS = "buttons";
+    private static final String ICONS = "icons";
+    private static final int ICON_PIXELS = 72;
 
     private final SharedPreferences preferences;
     private final float density;
@@ -83,10 +96,56 @@ final class GroupSettings {
         return preferences.getString(BUTTONS, "").split("\n").length;
     }
 
-    void saveButtons(List<String> names) {
+    /** Saves the names and the icons for the settings, which can be open while the keyboard is not. */
+    void saveButtons(List<String> names, List<View> views) {
         String buttons = String.join("\n", names);
-        if (!buttons.equals(preferences.getString(BUTTONS, ""))) {
-            preferences.edit().putString(BUTTONS, buttons).apply();
+        String savedIcons = preferences.getString(ICONS, "");
+        // An icon can be missing until Gboard loads it.
+        boolean hasIcons = !savedIcons.isEmpty() && !List.of(savedIcons.split("\n", -1)).contains("");
+        if (hasIcons && buttons.equals(preferences.getString(BUTTONS, ""))) return;
+
+        List<String> encoded = new ArrayList<>();
+        for (View view : views) encoded.add(encodedIcon(view));
+        String icons = String.join("\n", encoded);
+        // A change draws the keyboard again, which calls this method again.
+        if (icons.equals(savedIcons) && buttons.equals(preferences.getString(BUTTONS, ""))) return;
+        preferences.edit().putString(BUTTONS, buttons).putString(ICONS, icons).apply();
+    }
+
+    private static String encodedIcon(View button) {
+        Drawable icon = icon(button);
+        if (icon == null) return "";
+        Bitmap bitmap = Bitmap.createBitmap(ICON_PIXELS, ICON_PIXELS, Bitmap.Config.ARGB_8888);
+        Rect bounds = icon.copyBounds();
+        icon.setBounds(0, 0, ICON_PIXELS, ICON_PIXELS);
+        icon.draw(new Canvas(bitmap));
+        icon.setBounds(bounds);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
+        return Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP);
+    }
+
+    private static Drawable icon(View view) {
+        if (view.getVisibility() != View.VISIBLE) return null;
+        if (view instanceof ImageView) return ((ImageView) view).getDrawable();
+        if (!(view instanceof ViewGroup)) return null;
+        ViewGroup parent = (ViewGroup) view;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            Drawable icon = icon(parent.getChildAt(i));
+            if (icon != null) return icon;
         }
+        return null;
+    }
+
+    /** Returns null in the place of an icon that is not known. */
+    Bitmap[] icons(int count) {
+        Bitmap[] icons = new Bitmap[count];
+        String[] encoded = preferences.getString(ICONS, "").split("\n", -1);
+        if (encoded.length != count) return icons;
+        for (int i = 0; i < count; i++) {
+            byte[] png = Base64.decode(encoded[i], Base64.NO_WRAP);
+            icons[i] = BitmapFactory.decodeByteArray(png, 0, png.length);
+        }
+        return icons;
     }
 }

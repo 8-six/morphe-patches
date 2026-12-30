@@ -157,8 +157,12 @@ public final class ConnectedGroups {
         for (Segment button : buttons) hasAllButtons |= isMiddleButton(button.view.getClass().getSimpleName());
         if (hasAllButtons) {
             List<String> names = new ArrayList<>();
-            for (Segment segment : row) names.add(String.valueOf(segment.view.getContentDescription()));
-            settings.saveButtons(names);
+            List<View> views = new ArrayList<>();
+            for (Segment segment : row) {
+                names.add(String.valueOf(segment.view.getContentDescription()));
+                views.add(segment.view);
+            }
+            settings.saveButtons(names, views);
             for (int i = 1; i < row.size(); i++) {
                 if (settings.isSeparated(i)) open(row.get(i - 1), row.get(i));
             }
