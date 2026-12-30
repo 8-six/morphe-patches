@@ -2,24 +2,37 @@
 
 Patches for Android apps, for use with [Morphe](https://morphe.software).
 
-| App    | Version       | Contents                                                                    |
-| :----- | :------------ | :-------------------------------------------------------------------------- |
-| Gboard | 18.8.4, arm64 | Gboard works without network access and does not use the other Google apps. |
+| App             | Version       | Contents                                                                               |
+| :-------------- | :------------ | :------------------------------------------------------------------------------------- |
+| Gboard          | 18.8.4, arm64 | Gboard works without network access and does not use the other Google apps.            |
+| Phone by Google | 250.0, arm64  | Phone works without network access and does not send the numbers of callers to Google. |
 
-You can install the patched Gboard as a second app, or mount it over the original. Both types are tested on one phone
-with Android 14.
+You can install a patched app as a second app, or mount it over the original. Both types are tested on one phone with
+Android 14.
+
+## Phone by Google
+
+Set the patched app as the default phone app. The tests used simulated calls, so calls with a SIM card are not tested.
+
+Without network access, Phone does not show the name of a business that is not in the contacts. It also does not
+download the list of spam numbers.
+
+The recording of calls works only in a mounted app, because Android lets only an app of the system hear a call. The test
+made a file, but a simulated call has no sound to record.
+
+## Gboard
 
 GIFs, stickers and translation need network access, so a patch hides them. Voice typing with the Google app does not
 work.
 
-## Install a dictionary
+### Install a dictionary
 
 1. Open the settings of Gboard and select "Dictionary downloads".
 2. Select a language. The browser opens the file.
 3. If the browser shows text, select "Download" in the menu of the browser.
 4. Go back to Gboard and select "Import files".
 
-## Change the connected groups
+### Change the connected groups
 
 Open the settings of Gboard and select "Connected groups". The page changes each part of the keyboard, the space between
 the parts and their corners. It can also divide the toolbar with separators.
