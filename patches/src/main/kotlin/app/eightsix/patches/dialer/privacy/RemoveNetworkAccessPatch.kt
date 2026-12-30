@@ -10,15 +10,18 @@ import app.morphe.patcher.patch.patch
 val removeNetworkAccessPatch = patch(
     name = "Remove network access",
     description = "Removes the internet permission, so Phone cannot open any connection. Calls over Wi-Fi do not " +
-        "use it.",
+        "use it. With the patch \"Google spam list\", Phone can only download that list.",
 ) {
     compatibleWith(COMPATIBILITY_DIALER)
     dependsOn(sharedExtensionPatch)
 
-    // Mounted over the original, Phone may keep the permissions Android read from the original manifest.
-    execute { blockConnections(CONNECTING_CALLS) }
+    execute {
+        // Mounted over the original, Phone may keep the permissions Android read from the original manifest.
+        blockConnections(CONNECTING_CALLS)
 
-    finalize { removeInternetPermission() }
+        // Not in `finalize`, where the patch "Google spam list" puts the permission back.
+        removeInternetPermission()
+    }
 }
 
 private val CONNECTING_CALLS = listOf(

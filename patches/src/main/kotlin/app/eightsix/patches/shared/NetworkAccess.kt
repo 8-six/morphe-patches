@@ -5,6 +5,8 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.util.returnEarly
 
+private const val INTERNET_PERMISSION = "android.permission.INTERNET"
+
 private object IsHttpEngineEnabledFingerprint : Fingerprint(
     definingClass = "Lorg/chromium/net/impl/HttpEngineNativeProvider;",
     name = "isEnabled",
@@ -24,14 +26,21 @@ internal fun blockConnections(calls: List<String>) {
     IsPlayServicesCronetEnabledFingerprint.method.returnEarly(false)
 }
 
-/** Call it from `finalize`, so that no other patch puts the permission back. */
 internal fun removeInternetPermission() {
     resourceXml("AndroidManifest.xml").use { manifest ->
         val permissions = manifest.elements().filter {
-            it.tag.startsWith("uses-permission") && it.attribute("android:name") == "android.permission.INTERNET"
+            it.tag.startsWith("uses-permission") && it.attribute("android:name") == INTERNET_PERMISSION
         }.toList()
         if (permissions.isEmpty()) throw PatchException("The manifest does not ask for the internet permission")
 
         permissions.forEach { it.remove() }
+    }
+}
+
+internal fun addInternetPermission() {
+    resourceXml("AndroidManifest.xml").use { manifest ->
+        if (manifest.elements("uses-permission").any { it.attribute("android:name") == INTERNET_PERMISSION }) return
+
+        manifest.root.appendChild("uses-permission") { setAttribute("android:name", INTERNET_PERMISSION) }
     }
 }

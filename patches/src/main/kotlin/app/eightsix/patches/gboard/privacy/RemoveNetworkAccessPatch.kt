@@ -18,6 +18,7 @@ val removeNetworkAccessPatch = patch(
     // Mounted over the original, Gboard may keep the permissions Android read from the original manifest.
     execute { blockConnections(CONNECTING_CALLS) }
 
+    // Last, so that no other patch puts the permission back.
     finalize { removeInternetPermission() }
 }
 
