@@ -32,6 +32,12 @@ The patch "Google spam list" adds the list of Google to the page, where it is of
 - Phone downloads about 0.4 MB for each update. The list for Brazil has about 150,000 numbers.
 - The request contains the country. Google also gets the IP address, but not the number of a caller.
 
+The patch "Google spam check" adds a setting that asks Google about each caller that no rule knows. It is off at first:
+
+- The request contains the number of the caller and the country. Google also gets the IP address.
+- The call waits a maximum of 3 seconds for the answer.
+- In a test, Google knew no spam number that was not in the list. The test used 110 numbers.
+
 ## Gboard
 
 GIFs, stickers and translation need network access, so a patch hides them. Voice typing with the Google app does not
