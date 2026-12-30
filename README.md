@@ -9,7 +9,8 @@ Patches for Android apps, for use with [Morphe](https://morphe.software).
 You can install the patched Gboard as a second app, or mount it over the original. Both types are tested on one phone
 with Android 14.
 
-GIFs, translation and voice typing with the Google app do not work without network access.
+GIFs, stickers and translation need network access, so a patch hides them. Voice typing with the Google app does not
+work.
 
 ## Install a dictionary
 

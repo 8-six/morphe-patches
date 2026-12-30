@@ -8,6 +8,7 @@ public final class OnlineFeatures {
     private static final Set<String> FLAGS = Set.of(
             "active_emoji_kitchen_browse",
             "auto_show_translate",
+            "config_translate",
             "enable_contextual_gif_search_query_suggestion",
             "enable_custom_gif_categories",
             "enable_custom_sticker_tab",
