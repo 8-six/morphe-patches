@@ -4,13 +4,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.telephony.TelephonyManager;
 
+import app.eightsix.extension.dialer.settings.PatchSettingsPage;
+
 import java.util.List;
 import java.util.Locale;
 
-/** The values that the user selects on {@link SpamPage}. */
+/** The values that the user selects on {@link PatchSettingsPage}. */
 final class SpamSettings {
-    static final String FILE = "eightsix_spam";
-
     static final String ACTION = "action";
     static final String IGNORE = "ignore";
     static final String REJECT = "reject";
@@ -37,7 +37,7 @@ final class SpamSettings {
 
     SpamSettings(Context context) {
         this.context = context;
-        preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        preferences = context.getSharedPreferences(PatchSettingsPage.FILE, Context.MODE_PRIVATE);
     }
 
     static boolean isOnByDefault(String key) {

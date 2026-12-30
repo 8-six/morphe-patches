@@ -4,49 +4,34 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Drawable;
-import android.os.Bundle;
 import android.preference.EditTextPreference;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
-import android.preference.PreferenceFragment;
-import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
 import android.widget.Toast;
 
-import app.eightsix.extension.dialer.EntryIcon;
-import app.eightsix.extension.shared.SettingsPage;
+import app.eightsix.extension.shared.PreferencePage;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-@SuppressWarnings({"deprecation", "unused"}) // Phone has its own copy of AndroidX, under other names.
-public final class SpamPage extends PreferenceFragment implements SharedPreferences.OnSharedPreferenceChangeListener {
+/** The settings of the spam protection. */
+@SuppressWarnings("deprecation") // Phone has its own copy of AndroidX, under other names.
+public final class SpamSection implements SharedPreferences.OnSharedPreferenceChangeListener {
     static final String ALLOW = "app.eightsix.ALLOW_NUMBER";
-    private static final String PAGE = "app.eightsix.SPAM";
 
-    private SpamSettings settings;
+    private final PreferencePage page;
+    private final Activity activity;
+    private final SpamSettings settings;
     private Preference update;
 
-    /** Called for the entry in the settings of Phone. */
-    public static Intent intent(Context context) {
-        return SettingsPage.intent(context, PAGE);
-    }
-
-    /** Called for the entry in the settings of Phone. */
-    public static Drawable icon(Context context) {
-        return EntryIcon.spam(context);
-    }
-
-    /** Called when the activity is created. Returns false if it was not opened by this class. */
-    public static boolean show(Activity activity) {
+    /** Called for the button of a notification. Returns false if the activity was not opened by it. */
+    public static boolean allowNumber(Activity activity) {
         Intent intent = activity.getIntent();
-        if (!ALLOW.equals(intent.getAction())) {
-            return SettingsPage.show(activity, PAGE, "Spam protection", SpamPage::new);
-        }
+        if (!ALLOW.equals(intent.getAction())) return false;
 
         String number = intent.getData().getSchemeSpecificPart();
         new SpamSettings(activity).allow(number);
@@ -56,22 +41,19 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
         return true;
     }
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        settings = new SpamSettings(getActivity());
-        getPreferenceManager().setSharedPreferencesName(SpamSettings.FILE);
-        PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(getActivity());
-        setPreferenceScreen(screen);
+    public SpamSection(PreferencePage page) {
+        this.page = page;
+        activity = page.getActivity();
+        settings = new SpamSettings(activity);
 
-        PreferenceCategory calls = category(screen, "Spam calls");
+        PreferenceCategory calls = page.category("Spam calls");
         choice(calls, SpamSettings.ACTION, "When a spam call comes", SpamSettings.IGNORE,
                 List.of("Ignore it: the phone does not ring",
                         "Reject it: the call ends",
                         "Let it ring, and show a warning"),
                 List.of(SpamSettings.IGNORE, SpamSettings.REJECT, SpamSettings.WARN));
 
-        PreferenceCategory rules = category(screen, "Block");
+        PreferenceCategory rules = page.category("Block spam calls");
         toggle(rules, SpamSettings.TELEMARKETING, "Telemarketing", "Numbers that start with 0303, in Brazil");
         toggle(rules, SpamSettings.UNVERIFIED, "False numbers",
                 "Calls where the network finds that the number is not the one of the caller");
@@ -79,14 +61,14 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
         toggle(rules, SpamSettings.INSISTENT, "Insistent numbers", "The fourth call in one day, if you answered none");
         prefixes(rules, SpamSettings.BLOCKED_PREFIXES, "Other numbers", "None");
 
-        PreferenceCategory allowed = category(screen, "Never block");
+        PreferenceCategory allowed = page.category("Never block");
         prefixes(allowed, SpamSettings.ALLOWED_PREFIXES, "Allowed numbers",
                 "Your contacts and the numbers that you called always pass");
 
-        SpamList.restoreSchedule(getActivity());
+        SpamList.restoreSchedule(activity);
         if (!SpamList.isAvailable() && !SpamCheck.isAvailable()) return;
 
-        PreferenceCategory google = category(screen, "Google");
+        PreferenceCategory google = page.category("Spam protection of Google");
         countries(google);
         if (SpamList.isAvailable()) addList(google);
         if (SpamCheck.isAvailable()) {
@@ -105,11 +87,11 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
                 List.of("6", "12", "24", "168", "0"));
         Preference wifiOnly = toggle(list, SpamSettings.WIFI_ONLY, "Only on Wi-Fi", "The list uses about 0.4 MB");
 
-        update = new Preference(getActivity());
+        update = new Preference(activity);
         update.setTitle("Update now");
         update.setOnPreferenceClickListener(preference -> {
             preference.setSummary("Downloading…");
-            Context context = getActivity().getApplicationContext();
+            Context context = activity.getApplicationContext();
             new Thread(() -> SpamList.update(context), "SpamList").start();
             return true;
         });
@@ -125,15 +107,11 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
         update.setSummary(settings.preferences.getString(SpamSettings.LIST_STATUS, "Not downloaded"));
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
+    public void startUpdates() {
         settings.preferences.registerOnSharedPreferenceChangeListener(this);
     }
 
-    @Override
-    public void onPause() {
-        super.onPause();
+    public void stopUpdates() {
         settings.preferences.unregisterOnSharedPreferenceChangeListener(this);
     }
 
@@ -141,27 +119,20 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
     public void onSharedPreferenceChanged(SharedPreferences preferences, String key) {
         switch (key) {
             case SpamSettings.LIST_STATUS:
-                getActivity().runOnUiThread(this::showStatus);
+                activity.runOnUiThread(this::showStatus);
                 break;
             case SpamSettings.GOOGLE_LIST:
             case SpamSettings.COUNTRY:
             case SpamSettings.INTERVAL_HOURS:
             case SpamSettings.WIFI_ONLY:
-                SpamList.schedule(getActivity());
+                SpamList.schedule(activity);
                 break;
             default:
         }
     }
 
-    private PreferenceCategory category(PreferenceScreen screen, String title) {
-        PreferenceCategory category = new PreferenceCategory(getActivity());
-        category.setTitle(title);
-        screen.addPreference(category);
-        return category;
-    }
-
     private Preference toggle(PreferenceCategory category, String key, String title, String summary) {
-        SwitchPreference preference = new SwitchPreference(getActivity());
+        SwitchPreference preference = new SwitchPreference(activity);
         preference.setKey(key);
         preference.setTitle(title);
         preference.setSummary(summary);
@@ -171,7 +142,7 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
     }
 
     private void prefixes(PreferenceCategory category, String key, String title, String emptySummary) {
-        EditTextPreference preference = new EditTextPreference(getActivity());
+        EditTextPreference preference = new EditTextPreference(activity);
         preference.setKey(key);
         preference.setTitle(title);
         preference.setDialogTitle(title);
@@ -193,7 +164,7 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
 
     private void countries(PreferenceCategory category) {
         List<String> codes = new ArrayList<>(List.of(Locale.getISOCountries()));
-        codes.sort(Comparator.comparing(SpamPage::countryName));
+        codes.sort(Comparator.comparing(SpamSection::countryName));
         List<String> names = new ArrayList<>();
         for (String code : codes) names.add(countryName(code));
 
@@ -208,7 +179,7 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
 
     private Preference choice(PreferenceCategory category, String key, String title, String defaultValue,
                         List<String> names, List<String> values) {
-        ListPreference preference = new ListPreference(getActivity());
+        ListPreference preference = new ListPreference(activity);
         preference.setKey(key);
         preference.setTitle(title);
         preference.setDialogTitle(title);

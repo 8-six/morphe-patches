@@ -26,10 +26,7 @@ public abstract class PreferencePage extends PreferenceFragment {
 
     protected abstract void addSettings();
 
-    /** Returns the size in dp that applies until the user selects one. */
-    protected abstract int defaultSize(String key);
-
-    protected final PreferenceCategory category(String title) {
+    public final PreferenceCategory category(String title) {
         PreferenceCategory category = new PreferenceCategory(getActivity());
         category.setTitle(title);
         getPreferenceScreen().addPreference(category);
@@ -37,7 +34,7 @@ public abstract class PreferencePage extends PreferenceFragment {
     }
 
     /** Adds a switch that is on at first. */
-    protected final void toggle(PreferenceCategory category, String key, String title, String summary) {
+    public final void toggle(PreferenceCategory category, String key, String title, String summary) {
         SwitchPreference preference = new SwitchPreference(getActivity());
         preference.setKey(key);
         preference.setTitle(title);
@@ -46,8 +43,9 @@ public abstract class PreferencePage extends PreferenceFragment {
         category.addPreference(preference);
     }
 
-    /** Adds a list of sizes in dp. */
-    protected final void sizes(PreferenceCategory category, String key, String title, String... values) {
+    /** Adds a list of sizes in dp. The default applies until the user selects one. */
+    public final void sizes(PreferenceCategory category, String key, String title, int defaultValue,
+                            String... values) {
         ListPreference preference = new ListPreference(getActivity());
         String[] labels = new String[values.length];
         for (int i = 0; i < values.length; i++) labels[i] = values[i] + " dp";
@@ -56,7 +54,7 @@ public abstract class PreferencePage extends PreferenceFragment {
         preference.setDialogTitle(title);
         preference.setEntries(labels);
         preference.setEntryValues(values);
-        preference.setDefaultValue(String.valueOf(defaultSize(key)));
+        preference.setDefaultValue(String.valueOf(defaultValue));
         preference.setSummary("%s");
         category.addPreference(preference);
     }

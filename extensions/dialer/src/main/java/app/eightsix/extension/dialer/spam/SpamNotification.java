@@ -42,7 +42,7 @@ final class SpamNotification {
                 .setContentIntent(open(context, context.getPackageManager()
                         .getLaunchIntentForPackage(context.getPackageName()), number));
         if (!number.isEmpty()) {
-            Intent allow = SettingsPage.intent(context, SpamPage.ALLOW).setData(handle);
+            Intent allow = SettingsPage.intent(context, SpamSection.ALLOW).setData(handle);
             notification.addAction(new Notification.Action.Builder(null, "Allow number", open(context, allow, number))
                     .build());
         }

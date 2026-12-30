@@ -6,22 +6,9 @@ import android.graphics.drawable.Drawable;
 
 import app.eightsix.extension.shared.PathIcon;
 
-/** The icons of the entries in the settings. */
+/** The icon of the entry in the settings. */
 public final class EntryIcon {
     private EntryIcon() {
-    }
-
-    /** A shield. */
-    public static Drawable spam(Context context) {
-        Path path = new Path();
-        path.moveTo(12, 3);
-        path.lineTo(19, 6);
-        path.lineTo(19, 11);
-        path.cubicTo(19, 15.5f, 16, 19.5f, 12, 21);
-        path.cubicTo(8, 19.5f, 5, 15.5f, 5, 11);
-        path.lineTo(5, 6);
-        path.close();
-        return new PathIcon(context, path);
     }
 
     /** Four connected parts. */

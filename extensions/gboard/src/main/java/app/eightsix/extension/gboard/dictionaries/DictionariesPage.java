@@ -8,7 +8,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Process;
+import android.preference.Preference;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.format.Formatter;
@@ -25,52 +28,81 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import app.eightsix.extension.gboard.dictionaries.DictionaryCatalog.Dictionary;
-
+import app.eightsix.extension.shared.PreferencePage;
 import app.eightsix.extension.shared.SettingsPage;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
-/** The page that lists the dictionaries, opens their downloads in the browser and imports the files. */
+/** The page that lists the dictionaries, downloads them and imports files. */
 @SuppressWarnings({"deprecation", "unused"}) // Gboard has its own copy of AndroidX, under other names.
 public final class DictionariesPage extends Fragment {
     private static final String TAG = "DictionariesPage";
     private static final String ACTION = "app.eightsix.DICTIONARIES";
     private static final int PICK_FILES = 1;
 
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private final Set<Dictionary> downloads = new HashSet<>();
+    private Context context;
     private DictionaryCatalog catalog;
     private ArrayAdapter<Dictionary> list;
     private String query = "";
-    private volatile boolean hasImported;
+    private volatile boolean hasNew;
+    private boolean isClosed;
 
     /** Called when the activity is created. Returns false if it was not opened for this page. */
     public static boolean show(Activity activity) {
-        return SettingsPage.show(activity, ACTION, "Dictionary downloads", DictionariesPage::new);
+        return SettingsPage.show(activity, ACTION, "Dictionaries", DictionariesPage::new);
+    }
+
+    /** Adds the entry that opens this page. */
+    public static void addTo(PreferencePage page) {
+        Preference entry = new Preference(page.getActivity());
+        entry.setTitle("Download a dictionary");
+        entry.setSummary(summary(page.getActivity()));
+        entry.setIntent(SettingsPage.intent(page.getActivity(), ACTION));
+        page.category("Dictionaries").addPreference(entry);
+    }
+
+    private static String summary(Context context) {
+        List<String> names = new ArrayList<>();
+        for (Dictionary dictionary : catalog(context).dictionaries) {
+            if (dictionary.file.exists()) names.add(dictionary.displayName());
+        }
+        return names.isEmpty() ? "Gboard uses the languages that are in the app" : String.join(", ", names);
+    }
+
+    private static DictionaryCatalog catalog(Context context) {
+        try {
+            return DictionaryCatalog.get(context);
+        } catch (IOException exception) {
+            throw new IllegalStateException("The catalog is part of the app", exception);
+        }
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // A download continues after a rotation.
+        setRetainInstance(true);
+        context = getActivity().getApplicationContext();
+        catalog = catalog(context);
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         Context context = getActivity();
-        try {
-            catalog = DictionaryCatalog.get(context);
-        } catch (IOException exception) {
-            throw new IllegalStateException("The catalog is part of the app", exception);
-        }
-
         TextView help = new TextView(context);
-        help.setText("1. Tap a language to open its file in the browser.\n"
-                + "2. If the browser shows it as text, download the page from the menu of the browser.\n"
-                + "3. Import the file here.");
+        help.setText("Select a language to download its dictionary from Google. You can also import a file that is on "
+                + "the phone.");
 
-        Button importButton = new Button(context);
+        Button importButton = new Button(context, null, 0, android.R.style.Widget_DeviceDefault_Button_Colored);
         importButton.setText("Import files");
         importButton.setOnClickListener(view -> pickFiles());
 
@@ -98,23 +130,22 @@ public final class DictionariesPage extends Fragment {
             public View getView(int position, View recycled, ViewGroup parent) {
                 View row = super.getView(position, recycled, parent);
                 Dictionary dictionary = getItem(position);
-                String size = Formatter.formatShortFileSize(getContext(), dictionary.downloadSize);
-                ((TextView) row.findViewById(android.R.id.text1)).setText(displayName(dictionary));
+                ((TextView) row.findViewById(android.R.id.text1)).setText(dictionary.displayName());
                 ((TextView) row.findViewById(android.R.id.text2)).setText(
-                        dictionary.languageTag + " · " + (dictionary.file.exists() ? "Imported" : size));
+                        dictionary.languageTag + " · " + state(dictionary));
                 return row;
             }
         };
         refresh();
 
         ListView languages = new ListView(context);
+        languages.setId(android.R.id.list);
         languages.setAdapter(list);
-        languages.setOnItemClickListener((parent, row, position, id) -> openInBrowser(list.getItem(position)));
+        languages.setOnItemClickListener((parent, row, position, id) -> download(list.getItem(position)));
 
         LinearLayout page = new LinearLayout(context);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setFitsSystemWindows(true);
-        int margin = Math.round(16 * getResources().getDisplayMetrics().density);
+        int margin = Math.round(24 * getResources().getDisplayMetrics().density);
         for (View view : new View[]{help, importButton, search}) {
             LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -125,17 +156,23 @@ public final class DictionariesPage extends Fragment {
         return page;
     }
 
+    private String state(Dictionary dictionary) {
+        if (dictionary.file.exists()) return "On the phone";
+        if (downloads.contains(dictionary)) return "Downloading…";
+        return Formatter.formatShortFileSize(context, dictionary.downloadSize);
+    }
+
     private void refresh() {
         List<Dictionary> matches = new ArrayList<>();
         for (Dictionary dictionary : catalog.dictionaries) {
-            String name = displayName(dictionary).toLowerCase(Locale.getDefault());
+            String name = dictionary.displayName().toLowerCase(Locale.getDefault());
             String tag = dictionary.languageTag.toLowerCase(Locale.ROOT);
             if (name.contains(query) || tag.contains(query)) matches.add(dictionary);
         }
         matches.sort((left, right) -> {
             int byLanguageOfPhone = Boolean.compare(isLanguageOfPhone(right), isLanguageOfPhone(left));
             return byLanguageOfPhone != 0 ? byLanguageOfPhone
-                    : displayName(left).compareToIgnoreCase(displayName(right));
+                    : left.displayName().compareToIgnoreCase(right.displayName());
         });
 
         list.setNotifyOnChange(false);
@@ -153,16 +190,31 @@ public final class DictionariesPage extends Fragment {
         return false;
     }
 
-    private static String displayName(Dictionary dictionary) {
-        return Locale.forLanguageTag(dictionary.languageTag).getDisplayName();
+    private void download(Dictionary dictionary) {
+        if (dictionary.file.exists() || !downloads.add(dictionary)) return;
+
+        list.notifyDataSetChanged();
+        new Thread(() -> {
+            String result;
+            try {
+                DictionaryServer.download(catalog, dictionary);
+                hasNew = true;
+                result = dictionary.displayName() + " is ready";
+            } catch (IOException exception) {
+                Log.e(TAG, "Cannot download " + dictionary.url, exception);
+                result = "The download failed";
+            }
+            finish(dictionary, result);
+        }, TAG).start();
     }
 
-    private void openInBrowser(Dictionary dictionary) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(dictionary.url)));
-        } catch (ActivityNotFoundException exception) {
-            toast("There is no browser");
-        }
+    private void finish(Dictionary dictionary, String result) {
+        MAIN.post(() -> {
+            downloads.remove(dictionary);
+            list.notifyDataSetChanged();
+            toast(result);
+            restartIfClosed();
+        });
     }
 
     private void pickFiles() {
@@ -190,70 +242,37 @@ public final class DictionariesPage extends Fragment {
             for (int index = 0; index < several.getItemCount(); index++) files.add(several.getItemAt(index).getUri());
         }
 
-        Activity activity = getActivity();
         new Thread(() -> {
-            for (Uri file : files) {
-                String result = importFile(activity, file);
-                activity.runOnUiThread(() -> toast(result));
-            }
-            activity.runOnUiThread(this::refresh);
+            for (Uri file : files) finish(null, importFile(file));
         }, TAG).start();
     }
 
-    /** Gboard only looks for dictionaries when it starts, and Android starts the keyboard again by itself. */
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        if (hasImported && getActivity().isFinishing()) Process.killProcess(Process.myPid());
-    }
-
-    /** Copies the file next to the others, and returns what to tell about it. */
-    private String importFile(Context context, Uri uri) {
-        File copy = null;
+    /** Returns what to tell about the file. */
+    private String importFile(Uri uri) {
         try (InputStream input = context.getContentResolver().openInputStream(uri)) {
-            if (!catalog.directory.isDirectory() && !catalog.directory.mkdirs()) {
-                throw new IOException("Cannot create " + catalog.directory);
-            }
-            copy = File.createTempFile("import", null, catalog.directory);
-            String sha256 = copyAndHash(input, copy);
-
-            for (Dictionary dictionary : catalog.dictionaries) {
-                // The name of the file is up to the browser, so only its content tells the language.
-                if (!dictionary.sha256.equals(sha256)) continue;
-                if (!copy.renameTo(dictionary.file)) throw new IOException("Cannot create " + dictionary.file);
-                hasImported = true;
-                return displayName(dictionary) + " is imported";
-            }
-            return "This is not a dictionary of this version, or the download is incomplete";
+            Dictionary dictionary = catalog.add(input);
+            if (dictionary == null) return "This is not a dictionary of this version, or the file is incomplete";
+            hasNew = true;
+            return dictionary.displayName() + " is ready";
         } catch (IOException | SecurityException exception) {
             Log.e(TAG, "Cannot import " + uri, exception);
             return "The file cannot be read";
-        } finally {
-            // Nothing is left of it after the rename.
-            if (copy != null) copy.delete();
         }
     }
 
-    private static String copyAndHash(InputStream input, File target) throws IOException {
-        MessageDigest digest;
-        try {
-            digest = MessageDigest.getInstance("SHA-256");
-        } catch (NoSuchAlgorithmException exception) {
-            throw new AssertionError("Every Android has SHA-256", exception);
-        }
-        try (OutputStream output = new FileOutputStream(target)) {
-            byte[] buffer = new byte[1 << 16];
-            for (int count; (count = input.read(buffer)) != -1; ) {
-                output.write(buffer, 0, count);
-                digest.update(buffer, 0, count);
-            }
-        }
-        StringBuilder hexadecimal = new StringBuilder();
-        for (byte value : digest.digest()) hexadecimal.append(String.format(Locale.ROOT, "%02x", value));
-        return hexadecimal.toString();
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        isClosed = true;
+        restartIfClosed();
+    }
+
+    /** Gboard only looks for dictionaries when it starts, and Android starts the keyboard again by itself. */
+    private void restartIfClosed() {
+        if (isClosed && hasNew && downloads.isEmpty()) Process.killProcess(Process.myPid());
     }
 
     private void toast(String text) {
-        if (getActivity() != null) Toast.makeText(getActivity(), text, Toast.LENGTH_LONG).show();
+        Toast.makeText(context, text, Toast.LENGTH_LONG).show();
     }
 }

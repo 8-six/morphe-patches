@@ -2,16 +2,15 @@ package app.eightsix.patches.dialer.groups
 
 import app.eightsix.patches.dialer.shared.COMPATIBILITY_DIALER
 import app.eightsix.patches.dialer.shared.EXTENSION_PACKAGE
-import app.eightsix.patches.dialer.shared.SettingsCategory
-import app.eightsix.patches.dialer.shared.addSettingsEntry
-import app.eightsix.patches.dialer.shared.extensionPatch
-import app.eightsix.patches.shared.addPage
+import app.eightsix.patches.dialer.shared.HasConnectedGroupsFingerprint
+import app.eightsix.patches.dialer.shared.settingsPagePatch
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
+import app.morphe.patcher.util.returnEarly
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
@@ -21,7 +20,6 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val KEYPAD_CLASS = "$EXTENSION_PACKAGE/groups/ConnectedKeypad;"
 private const val FILTERS_CLASS = "$EXTENSION_PACKAGE/groups/ConnectedFilters;"
-private const val PAGE_CLASS = "$EXTENSION_PACKAGE/groups/GroupsPage;"
 private const val OUTLINE_PROVIDER = "Landroid/view/ViewOutlineProvider;"
 private const val CONTEXT = "Landroid/content/Context;"
 
@@ -31,17 +29,16 @@ private const val SHAPE_PARAMETER = 7
 @Suppress("unused") // Morphe finds patches by reflection.
 val connectedGroupsPatch = patch(
     name = "Connected groups",
-    description = "Draws the keypad and the filters above the calls as connected groups. A page in the settings of " +
-        "Phone changes each part.",
+    description = "Draws the keypad and the filters above the calls as connected groups. The page " +
+        "\"Patch settings\" changes each part.",
 ) {
     compatibleWith(COMPATIBILITY_DIALER)
-    dependsOn(extensionPatch)
+    dependsOn(settingsPagePatch)
 
     execute {
         connectKeypad()
         connectFilters()
-        addPage(PAGE_CLASS)
-        addSettingsEntry(PAGE_CLASS, SettingsCategory.GENERAL, "Connected groups")
+        HasConnectedGroupsFingerprint.method.returnEarly(true)
     }
 }
 

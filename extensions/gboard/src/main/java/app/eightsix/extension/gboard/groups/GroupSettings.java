@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The values that the user selects on {@link GroupsPage}. */
+/** The values that the user selects on the page of the patches. */
 final class GroupSettings {
     static final String FILE = "eightsix_groups";
     static final String FILL = "fill";

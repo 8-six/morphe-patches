@@ -20,8 +20,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 private const val PREFERENCE = "Landroidx/preference/Preference;"
 private const val CONTEXT = "Landroid/content/Context;"
 
-/** The categories in the settings, in the order of the app. */
-internal enum class SettingsCategory { CALL_ASSIST, GENERAL }
+/** The position of the category "General" in the settings. */
+private const val GENERAL = 1
 
 /** Puts the entries into categories, and then adds the categories to the screen. */
 private object ShowSettingsFingerprint : Fingerprint(
@@ -42,7 +42,7 @@ private object ShowSettingsFingerprint : Fingerprint(
  * Adds an entry that opens the page of [pageClass], which has the static methods `intent` and `icon`. The app builds its
  * settings in code, so there is no resource to change.
  */
-internal fun addSettingsEntry(pageClass: String, category: SettingsCategory, title: String) {
+internal fun addSettingsEntry(pageClass: String, title: String) {
     val matches = ShowSettingsFingerprint.instructionMatches.drop(3).map { it.index }
     val (moveSettings, contextField, setIconCall, putCall, _) = matches
     val moveCategories = matches.last()
@@ -74,7 +74,7 @@ internal fun addSettingsEntry(pageClass: String, category: SettingsCategory, tit
                 invoke-virtual { t1, t2 }, $setIcon
                 const-string t2, "$title"
                 iput-object t2, t1, $titleField
-                const/4 t2, ${category.ordinal}
+                const/4 t2, $GENERAL
                 aget-object t2, v$categories, t2
                 invoke-interface { v$entries, t2, t1 }, $put
             """,

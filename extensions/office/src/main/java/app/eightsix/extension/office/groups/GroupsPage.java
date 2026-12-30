@@ -31,13 +31,8 @@ public final class GroupsPage extends PreferencePage {
         toggle(parts, GroupSettings.FORMAT_BAR, "Format bar", null);
 
         PreferenceCategory shape = category("Shape");
-        sizes(shape, GroupSettings.GAP, "Space between the parts", "1", "2", "3", "4", "6");
-        sizes(shape, GroupSettings.INNER, "Inner corners", "0", "2", "4", "6", "8", "12");
-        sizes(shape, GroupSettings.OUTER, "Outer corners", "8", "12", "16", "20");
-    }
-
-    @Override
-    protected int defaultSize(String key) {
-        return GroupSettings.defaultSize(key);
+        sizes(shape, GroupSettings.GAP, "Space between the parts", GroupSettings.defaultSize(GroupSettings.GAP), "1", "2", "3", "4", "6");
+        sizes(shape, GroupSettings.INNER, "Inner corners", GroupSettings.defaultSize(GroupSettings.INNER), "0", "2", "4", "6", "8", "12");
+        sizes(shape, GroupSettings.OUTER, "Outer corners", GroupSettings.defaultSize(GroupSettings.OUTER), "8", "12", "16", "20");
     }
 }
