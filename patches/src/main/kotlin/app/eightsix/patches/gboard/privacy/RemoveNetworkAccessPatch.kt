@@ -9,17 +9,19 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused") // Morphe finds patches by reflection.
 val removeNetworkAccessPatch = patch(
     name = "Remove network access",
-    description = "Removes the internet permission, so Gboard cannot open any connection. GIFs, translation and the " +
-        "downloads of dictionaries stop working.",
+    description = "Removes the internet permission, so Gboard cannot open any connection. GIFs and translation stop " +
+        "working. The patch \"Download dictionaries\" keeps one connection to Google.",
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
     dependsOn(sharedExtensionPatch)
 
-    // Mounted over the original, Gboard may keep the permissions Android read from the original manifest.
-    execute { blockConnections(CONNECTING_CALLS) }
+    execute {
+        // Mounted over the original, Gboard may keep the permissions Android read from the original manifest.
+        blockConnections(CONNECTING_CALLS)
 
-    // Last, so that no other patch puts the permission back.
-    finalize { removeInternetPermission() }
+        // Not in `finalize`, where the patch for the dictionaries puts the permission back.
+        removeInternetPermission()
+    }
 }
 
 private val CONNECTING_CALLS = listOf(
