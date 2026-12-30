@@ -9,6 +9,16 @@ Patches for Android apps, for use with [Morphe](https://morphe.software).
 | Google Docs     | 1.26.511.00.90, arm64 | Docs edits the Word files on the phone, without an account and without network access.            |
 | Google Sheets   | 1.26.511.00.90, arm64 | Sheets edits the Excel and CSV files on the phone, without an account and without network access. |
 
+Morphe Manager checks the version and the signature of Google on Android 11 and later. It warns you if the file is
+different. The tests used these files:
+
+| App             | Version code | Download                                                                                                                                                                                                                                                                                                    |
+| :-------------- | :----------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gboard          | 176125094    | [APKPure](https://d.apkpure.com/b/APK/com.google.android.inputmethod.latin?versionCode=176125094), [APKMirror](https://www.apkmirror.com/apk/google-inc/gboard/gboard-the-google-keyboard-18-8-4-1022711984-release/gboard-the-google-keyboard-18-8-4-1022711984-release-arm64-v8a-3-android-apk-download/) |
+| Phone by Google | 20310943     | [APKPure](https://d.apkpure.com/b/APK/com.google.android.dialer?versionCode=20310943), [APKMirror](https://www.apkmirror.com/apk/google-inc/google-phone/phone-by-google-250-0-1037633866-downloadable-release/phone-by-google-250-0-1037633866-downloadable-android-apk-download/)                         |
+| Google Docs     | 220720497    | [APKPure](https://d.apkpure.com/b/APK/com.google.android.apps.docs.editors.docs?versionCode=220720497)                                                                                                                                                                                                      |
+| Google Sheets   | 220720924    | [APKPure](https://d.apkpure.com/b/APK/com.google.android.apps.docs.editors.sheets?versionCode=220720924)                                                                                                                                                                                                    |
+
 You can install a patched app as a second app, or mount it over the original. Both types are tested on one phone with
 Android 14.
 
