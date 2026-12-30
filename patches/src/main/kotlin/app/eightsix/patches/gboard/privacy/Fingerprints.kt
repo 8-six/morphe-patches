@@ -43,6 +43,11 @@ internal object LauncherContinueFingerprint : Fingerprint(
     parameters = listOf("Z"),
 )
 
+/** Opens the file with the flags from the server, or the one with the flags that the user set. */
+internal object OpenStoredFlagsFingerprint : Fingerprint(
+    filters = listOf(string("flag_value"), string("flag_override")),
+)
+
 internal object IsHttpEngineEnabledFingerprint : Fingerprint(
     definingClass = "Lorg/chromium/net/impl/HttpEngineNativeProvider;",
     name = "isEnabled",

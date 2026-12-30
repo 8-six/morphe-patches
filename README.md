@@ -2,9 +2,9 @@
 
 Patches for Android apps, for use with [Morphe](https://morphe.software). The apps so far:
 
-- **Gboard** 18.8.4 for arm64, not yet tried on a phone: made to run without the internet permission and without other
-  Google apps, with dictionaries that the browser downloads. Patch the single APK, either under a new package name or to
-  mount over the original.
+- **Gboard** 18.8.4 for arm64, tried on Android 14 as a separate app and mounted: made to run without the internet
+  permission and without other Google apps, with dictionaries that the browser downloads. Patch the single APK, either
+  under a new package name or to mount over the original.
 
 ## Build
 
