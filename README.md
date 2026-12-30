@@ -98,6 +98,15 @@ If you turn off voice typing, the other buttons use the space of the microphone.
 Open the menu of the toolbar and select "Computer keys". Ctrl and Alt apply to the next key only. Hold one of them to
 keep it on, and tap it to turn it off.
 
+### Move the settings to a different phone
+
+Open the settings of Gboard and select "Patch settings". "Save a backup" makes one file with the settings, the clipboard
+and the words that you added. In a test, a mounted Gboard restored the file of a second app.
+
+- Without the password, nobody can restore a backup that has one.
+- The file does not contain the words that Gboard learned, the dictionaries or the downloaded themes. Download the
+  dictionaries and the themes again.
+
 ### Change the connected groups
 
 Open the settings of Gboard and select "Patch settings". The page changes each part of the keyboard. "Groups of buttons"

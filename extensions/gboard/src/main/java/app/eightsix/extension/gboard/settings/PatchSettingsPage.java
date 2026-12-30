@@ -1,8 +1,10 @@
 package app.eightsix.extension.gboard.settings;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.preference.PreferenceCategory;
 
+import app.eightsix.extension.gboard.backup.BackupSection;
 import app.eightsix.extension.gboard.calculator.Calculator;
 import app.eightsix.extension.gboard.clipboard.ClipButtons;
 import app.eightsix.extension.gboard.dictionaries.DictionariesPage;
@@ -41,6 +43,13 @@ public final class PatchSettingsPage extends PreferencePage {
             }
         }
         if (hasConnectedGroups()) GroupsSection.addTo(this);
+        if (hasBackup()) BackupSection.addTo(this);
+    }
+
+    @Override
+    public void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        BackupSection.onActivityResult(getActivity(), request, result, data);
     }
 
     /** The patch "Download dictionaries" changes the result. */
@@ -65,6 +74,11 @@ public final class PatchSettingsPage extends PreferencePage {
 
     /** The patch "Buttons in the clipboard" changes the result. */
     private static boolean hasClipButtons() {
+        return false;
+    }
+
+    /** The patch "Backup" changes the result. */
+    private static boolean hasBackup() {
         return false;
     }
 }
