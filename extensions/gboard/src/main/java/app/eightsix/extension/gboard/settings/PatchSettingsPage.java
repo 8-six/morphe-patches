@@ -3,6 +3,7 @@ package app.eightsix.extension.gboard.settings;
 import android.app.Activity;
 import android.preference.PreferenceCategory;
 
+import app.eightsix.extension.gboard.calculator.Calculator;
 import app.eightsix.extension.gboard.dictionaries.DictionariesPage;
 import app.eightsix.extension.gboard.groups.GroupsSection;
 import app.eightsix.extension.gboard.themes.ImageThemesPreference;
@@ -28,6 +29,10 @@ public final class PatchSettingsPage extends PreferencePage {
             if (hasDictionaries()) DictionariesPage.addTo(this, downloads);
             if (hasImageThemes()) downloads.addPreference(new ImageThemesPreference(getActivity()));
         }
+        if (hasCalculator()) {
+            PreferenceCategory tools = category("Tools");
+            toggle(tools, Calculator.SWITCH, "Results of calculations", "Shows 96 above the letters after 12*8");
+        }
         if (hasConnectedGroups()) GroupsSection.addTo(this);
     }
 
@@ -43,6 +48,11 @@ public final class PatchSettingsPage extends PreferencePage {
 
     /** The patch "Connected groups" changes the result. */
     private static boolean hasConnectedGroups() {
+        return false;
+    }
+
+    /** The patch "Results of calculations" changes the result. */
+    private static boolean hasCalculator() {
         return false;
     }
 }

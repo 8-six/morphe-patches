@@ -32,6 +32,8 @@ internal object HasImageThemesFingerprint : Fingerprint(definingClass = PAGE_CLA
 
 internal object HasConnectedGroupsFingerprint : Fingerprint(definingClass = PAGE_CLASS, name = "hasConnectedGroups")
 
+internal object HasCalculatorFingerprint : Fingerprint(definingClass = PAGE_CLASS, name = "hasCalculator")
+
 /** Adds the page with the settings of all patches. A patch shows its part when it changes one of the methods above. */
 internal val settingsPagePatch = patch {
     dependsOn(extensionPatch)

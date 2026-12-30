@@ -21,15 +21,15 @@ import java.util.Map;
 import java.util.Set;
 
 /** The values that the user selects on the page of the patches. */
-final class GroupSettings {
-    static final String FILE = "eightsix_groups";
+public final class GroupSettings {
+    public static final String FILE = "eightsix_groups";
     static final String FILL = "fill";
     static final String BY_COLOR = "by_color";
     static final String SEPARATORS = "separators";
-    static final String SEPARATOR = "separator";
-    static final String GAP = "gap";
-    static final String INNER = "inner";
-    static final String OUTER = "outer";
+    public static final String SEPARATOR = "separator";
+    public static final String GAP = "gap";
+    public static final String INNER = "inner";
+    public static final String OUTER = "outer";
 
     /** The names of the buttons in the toolbar. */
     static final String BUTTONS = "buttons";
@@ -49,7 +49,7 @@ final class GroupSettings {
         changes++;
     };
 
-    GroupSettings(Context context) {
+    public GroupSettings(Context context) {
         preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
         density = context.getResources().getDisplayMetrics().density;
         preferences.registerOnSharedPreferenceChangeListener(listener);
@@ -82,7 +82,7 @@ final class GroupSettings {
     }
 
     /** Returns the size in pixels. */
-    float size(String key) {
+    public float size(String key) {
         return sizes.computeIfAbsent(key, name ->
                 Integer.parseInt(preferences.getString(name, String.valueOf(defaultSize(name)))) * density);
     }

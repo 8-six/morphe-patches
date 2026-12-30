@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Draws one segment of a group in the color of the background that it replaces. */
-final class SegmentDrawable extends Drawable {
+public final class SegmentDrawable extends Drawable {
     private static final int[] NORMAL_STATE = {android.R.attr.state_enabled};
 
     /** The background that this one replaces, or null if there was none. */
@@ -41,7 +41,7 @@ final class SegmentDrawable extends Drawable {
     private float roundness;
     private ValueAnimator animator;
 
-    SegmentDrawable(Drawable source) {
+    public SegmentDrawable(Drawable source) {
         this.source = source;
         colorSource = source;
     }
@@ -62,21 +62,21 @@ final class SegmentDrawable extends Drawable {
     }
 
     /** Shows the segment as selected in this color, or as not selected if the color is 0. */
-    void setSelectedColor(int color) {
+    public void setSelectedColor(int color) {
         if (selectedColor == color) return;
         selectedColor = color;
         updateColor();
         updateRoundness();
     }
 
-    void setFallbackColor(int color) {
+    public void setFallbackColor(int color) {
         if (fallbackColor == color) return;
         fallbackColor = color;
         normalColor = null;
         updateColor();
     }
 
-    void setShape(float left, float top, float right, float bottom, float[] corners) {
+    public void setShape(float left, float top, float right, float bottom, float[] corners) {
         if (insets.left == left && insets.top == top && insets.right == right && insets.bottom == bottom
                 && Arrays.equals(radii, corners)) {
             return;
