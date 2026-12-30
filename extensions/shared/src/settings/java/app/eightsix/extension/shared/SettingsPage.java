@@ -23,14 +23,20 @@ public final class SettingsPage {
         return new Intent(action).setClassName(context, "com.google.android.gms.common.api.GoogleApiActivity");
     }
 
+    /** Called before the activity is created. Replaces its theme, which is translucent and has no title. */
+    public static void setTheme(Activity activity) {
+        String action = activity.getIntent().getAction();
+        if (action == null || !action.startsWith("app.eightsix.")) return;
+
+        activity.setTheme(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                ? android.R.style.Theme_DeviceDefault_DayNight
+                : android.R.style.Theme_DeviceDefault_Light);
+    }
+
     /** Returns false if the activity was not opened with the action of the page. */
     public static boolean show(Activity activity, String action, String title, Supplier<Fragment> page) {
         if (!action.equals(activity.getIntent().getAction())) return false;
 
-        // The theme of the activity is translucent and has no title.
-        activity.setTheme(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                ? android.R.style.Theme_DeviceDefault_DayNight
-                : android.R.style.Theme_DeviceDefault_Light);
         activity.setTitle(title);
         int nightMode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         boolean isNight = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
