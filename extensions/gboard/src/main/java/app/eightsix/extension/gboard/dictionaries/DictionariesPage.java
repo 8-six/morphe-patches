@@ -62,6 +62,7 @@ public final class DictionariesPage extends Fragment {
     private ArrayAdapter<Dictionary> list;
     private String query = "";
     private volatile boolean hasNew;
+    private boolean isImporting;
     private boolean isClosed;
 
     /** Called when the activity is created. Returns false if it was not opened for this page. */
@@ -223,13 +224,13 @@ public final class DictionariesPage extends Fragment {
                 Log.e(TAG, "Cannot download " + dictionary.url, exception);
                 result = "The download failed";
             }
-            finish(dictionary, result);
+            finish(result, () -> downloads.remove(dictionary));
         }, TAG).start();
     }
 
-    private void finish(Dictionary dictionary, String result) {
+    private void finish(String result, Runnable change) {
         MAIN.post(() -> {
-            downloads.remove(dictionary);
+            change.run();
             list.notifyDataSetChanged();
             toast(result);
             restartIfClosed();
@@ -261,8 +262,12 @@ public final class DictionariesPage extends Fragment {
             for (int index = 0; index < several.getItemCount(); index++) files.add(several.getItemAt(index).getUri());
         }
 
+        isImporting = true;
         new Thread(() -> {
-            for (Uri file : files) finish(null, importFile(file));
+            for (int index = 0; index < files.size(); index++) {
+                boolean isLast = index == files.size() - 1;
+                finish(importFile(files.get(index)), () -> isImporting = !isLast);
+            }
         }, TAG).start();
     }
 
@@ -288,7 +293,7 @@ public final class DictionariesPage extends Fragment {
 
     /** Gboard only looks for dictionaries when it starts, and Android starts the keyboard again by itself. */
     private void restartIfClosed() {
-        if (isClosed && hasNew && downloads.isEmpty()) Process.killProcess(Process.myPid());
+        if (isClosed && hasNew && downloads.isEmpty() && !isImporting) Process.killProcess(Process.myPid());
     }
 
     private void toast(String text) {
