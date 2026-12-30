@@ -32,7 +32,7 @@ made a file, but a simulated call has no sound to record.
 
 ### Stop spam calls
 
-Open the settings of Phone and select "Spam protection". At first, the page blocks numbers that start with 0303 and
+Open the settings of Phone and select "Patch settings". At first, the page blocks numbers that start with 0303 and
 numbers that the network reports as false. A blocked call does not ring. It shows a silent notification, which has a
 button to allow the number.
 
@@ -51,7 +51,7 @@ The patch "Google spam check" adds a setting that asks Google about each caller 
 
 ### Connect the keypad and the filters
 
-Open the settings of Phone and select "Connected groups". The page changes the keypad, the filters above the calls, the
+Open the settings of Phone and select "Patch settings". The page changes the keypad, the filters above the calls, the
 space between the parts and their corners. The connected keypad needs Android 13.
 
 ## Gboard
@@ -61,14 +61,23 @@ work.
 
 ### Install a dictionary
 
-1. Open the settings of Gboard and select "Dictionary downloads".
-2. Select a language. The browser opens the file.
-3. If the browser shows text, select "Download" in the menu of the browser.
-4. Go back to Gboard and select "Import files".
+1. Open the settings of Gboard and select "Patch settings".
+2. Select "Download a dictionary" and then the language.
+3. Go back when the page shows "On the phone". The keyboard restarts with the dictionary.
+
+Gboard connects only to the server with the dictionaries, and only when you select a language. Google gets the language
+and the IP address. If you already have the file, select "Import files".
+
+### Replace the microphone
+
+If you turn off voice typing, the other buttons use the space of the microphone. To put a different button there:
+
+1. Open the menu of the toolbar and select the pencil.
+2. Hold a button and drag it to the circle at the end of the toolbar.
 
 ### Change the connected groups
 
-Open the settings of Gboard and select "Connected groups". The page changes each part of the keyboard, the space between
+Open the settings of Gboard and select "Patch settings". The page changes each part of the keyboard, the space between
 the parts and their corners. It can also divide the toolbar with separators.
 
 Themes without key borders keep their keys as they are.
