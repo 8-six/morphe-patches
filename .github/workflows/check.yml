@@ -52,7 +52,8 @@ jobs:
       - run: npm ci
 
       # semantic-release pushes the tag before it builds. A failed download then would leave a version without a file.
-      - run: ./gradlew buildAndroid
+      # The file has the previous version in its name, and semantic-release publishes all of the files in this folder.
+      - run: ./gradlew buildAndroid && rm patches/build/libs/patches-*.mpp
 
       - run: npx semantic-release
         env:
