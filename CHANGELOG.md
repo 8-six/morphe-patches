@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/8-six/morphe-patches/compare/v1.3.0...v1.4.0) (2026-12-30)
+
+### Features
+
+* Check the signature and the version code of the original app ([a5dda58](https://github.com/8-six/morphe-patches/commit/a5dda589c2dd41ced06fd09f896c693343822875))
+
 ## [1.3.0](https://github.com/8-six/morphe-patches/compare/v1.2.0...v1.3.0) (2026-12-30)
 
 ### Features
