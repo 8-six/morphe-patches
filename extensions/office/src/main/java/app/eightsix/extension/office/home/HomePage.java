@@ -20,6 +20,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import app.eightsix.extension.office.groups.GroupsPage;
 import app.eightsix.extension.office.home.RecentFiles.RecentFile;
 import app.eightsix.extension.shared.PathIcon;
 import app.eightsix.extension.shared.SettingsPage;
@@ -75,7 +76,24 @@ public final class HomePage extends PreferenceFragment {
         list = new PreferenceCategory(getActivity());
         list.setTitle("Recent");
         getPreferenceScreen().addPreference(list);
+        if (hasConnectedGroups()) addSettings();
         if (savedInstanceState == null && getActivity().getIntent().getBooleanExtra(EXTRA_NEW, false)) create();
+    }
+
+    /** The patch "Connected groups" changes the result. */
+    private static boolean hasConnectedGroups() {
+        return false;
+    }
+
+    private void addSettings() {
+        PreferenceCategory settings = new PreferenceCategory(getActivity());
+        settings.setTitle("Settings");
+        getPreferenceScreen().addPreference(settings);
+        Preference groups = new Preference(getActivity());
+        groups.setTitle("Connected groups");
+        groups.setSummary("The format bar of the editor");
+        groups.setIntent(GroupsPage.intent(getActivity()));
+        settings.addPreference(groups);
     }
 
     @Override
