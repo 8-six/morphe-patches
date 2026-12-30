@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/8-six/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-30)
+
+### Features
+
+* **gboard:** Add a patch that draws the keyboard as connected groups ([0054fb8](https://github.com/8-six/morphe-patches/commit/0054fb83018f2025be95ae309bfe6a270c2d578a))
+
 ## 1.0.0 (2026-12-30)
 
 ### Features
