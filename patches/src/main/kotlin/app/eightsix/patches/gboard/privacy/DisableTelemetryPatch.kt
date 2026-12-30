@@ -1,8 +1,7 @@
 package app.eightsix.patches.gboard.privacy
 
 import app.eightsix.patches.gboard.shared.COMPATIBILITY_GBOARD
-import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.eightsix.patches.shared.discardLogs
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.returnEarly
 
@@ -15,24 +14,6 @@ val disableTelemetryPatch = patch(
 
     execute {
         StartNativeCrashHandlerFingerprint.method.returnEarly()
-
-        SendLogFingerprint.method.apply {
-            // `Tasks.forResult`. The callers wait for the task, so they get one that is already complete.
-            val createCompletedTask = Fingerprint(
-                isStatic = true,
-                returnType = returnType,
-                parameters = listOf("Ljava/lang/Object;"),
-            ).method
-
-            addInstructions(
-                0,
-                """
-                    const/4 v0, 0x0
-                    invoke-static { v0 }, $createCompletedTask
-                    move-result-object v0
-                    return-object v0
-                """,
-            )
-        }
+        discardLogs()
     }
 }

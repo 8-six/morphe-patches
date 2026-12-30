@@ -3,7 +3,7 @@ package app.eightsix.patches.gboard.privacy
 import app.eightsix.patches.gboard.shared.COMPATIBILITY_GBOARD
 import app.eightsix.patches.gboard.shared.EXTENSION_PACKAGE
 import app.eightsix.patches.gboard.shared.extensionPatch
-import app.eightsix.patches.gboard.shared.redirectCalls
+import app.eightsix.patches.shared.redirectCalls
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 

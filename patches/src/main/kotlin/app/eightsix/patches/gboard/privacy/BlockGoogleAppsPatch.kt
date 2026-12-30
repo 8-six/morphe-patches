@@ -1,12 +1,9 @@
 package app.eightsix.patches.gboard.privacy
 
 import app.eightsix.patches.gboard.shared.COMPATIBILITY_GBOARD
-import app.eightsix.patches.gboard.shared.EXTENSION_PACKAGE
-import app.eightsix.patches.gboard.shared.extensionPatch
-import app.eightsix.patches.gboard.shared.redirectCalls
+import app.eightsix.patches.shared.blockGoogleApps
+import app.eightsix.patches.shared.sharedExtensionPatch
 import app.morphe.patcher.patch.patch
-
-private const val EXTENSION_CLASS = "$EXTENSION_PACKAGE/GoogleAppsBlocker;"
 
 @Suppress("unused") // Morphe finds patches by reflection.
 val blockGoogleAppsPatch = patch(
@@ -15,11 +12,9 @@ val blockGoogleAppsPatch = patch(
         "typing with the Google app stops working.",
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
-    dependsOn(extensionPatch)
+    dependsOn(sharedExtensionPatch)
 
-    execute {
-        CALLS_TO_OTHER_APPS.forEach { redirectCalls(EXTENSION_CLASS, it) }
-    }
+    execute { blockGoogleApps(CALLS_TO_OTHER_APPS) }
 }
 
 private val CALLS_TO_OTHER_APPS = listOf(

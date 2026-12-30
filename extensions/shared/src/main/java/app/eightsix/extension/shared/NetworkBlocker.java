@@ -1,4 +1,4 @@
-package app.eightsix.extension.gboard;
+package app.eightsix.extension.shared;
 
 import android.net.Network;
 
@@ -39,6 +39,10 @@ public final class NetworkBlocker {
         return url.openStream();
     }
 
+    public static InetAddress[] getAllByName(Network network, String host) throws UnknownHostException {
+        throw new UnknownHostException("Network access is removed: " + host);
+    }
+
     public static InetAddress[] getAllByName(String host) throws UnknownHostException {
         throw new UnknownHostException("Network access is removed: " + host);
     }
@@ -69,7 +73,7 @@ public final class NetworkBlocker {
         throw blocked(address);
     }
 
-    /** Gboard also opens files through URLs. */
+    /** The apps also open files through URLs. */
     private static void requireLocal(URL url) throws IOException {
         String protocol = url.getProtocol();
         if (!protocol.equals("file") && !protocol.equals("jar")) throw blocked(url);

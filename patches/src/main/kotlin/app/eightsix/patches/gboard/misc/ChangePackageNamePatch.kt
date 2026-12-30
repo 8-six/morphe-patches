@@ -2,11 +2,11 @@ package app.eightsix.patches.gboard.misc
 
 import app.eightsix.patches.gboard.shared.COMPATIBILITY_GBOARD
 import app.eightsix.patches.gboard.shared.GBOARD_PACKAGE_NAME
+import app.eightsix.patches.shared.isPackageName
+import app.eightsix.patches.shared.renamePackage
 import app.morphe.patcher.patch.InstallerType
 import app.morphe.patcher.patch.PatchAvailability
-import app.morphe.patcher.patch.listDecodableFiles
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.patch.stringOption
 
 @Suppress("unused") // Morphe finds patches by reflection.
@@ -30,7 +30,7 @@ val changePackageNamePatch = patch(
         title = "Package name",
         description = "The package name of the patched Gboard.",
         required = true,
-    ) { it != GBOARD_PACKAGE_NAME && it?.matches(PACKAGE_NAME) == true }
+    ) { it != GBOARD_PACKAGE_NAME && isPackageName(it) }
 
     val appName by stringOption(
         key = "appName",
@@ -41,39 +41,5 @@ val changePackageNamePatch = patch(
     ) { !it.isNullOrBlank() }
 
     // Other patches look for the original names in the manifest.
-    finalize {
-        fun renamed(value: String) = value.replace(ORIGINAL_NAME, packageName!!)
-
-        resourceXml("AndroidManifest.xml").use { manifest ->
-            manifest.root.setAttribute("package", packageName!!)
-
-            for (element in manifest.elements()) {
-                for (attribute in element.attributeNames) {
-                    // Classes keep their package.
-                    if (element.tag in COMPONENTS && attribute in CLASS_ATTRIBUTES) continue
-
-                    element.setAttribute(attribute, renamed(element.attribute(attribute)!!))
-                }
-            }
-
-            manifest.elements("application").single().setAttribute("android:label", appName!!)
-        }
-
-        for (path in listDecodableFiles("res/xml*/*.xml")) {
-            resourceXml(path).use { preferences ->
-                for (intent in preferences.elements("intent")) {
-                    intent.attribute("android:targetPackage")?.let {
-                        intent.setAttribute("android:targetPackage", renamed(it))
-                    }
-                }
-            }
-        }
-    }
+    finalize { renamePackage(GBOARD_PACKAGE_NAME, packageName!!, appName!!) }
 }
-
-private val PACKAGE_NAME = Regex("""[a-zA-Z]\w*(\.[a-zA-Z]\w*)+""")
-private val ORIGINAL_NAME = Regex("""(?<![\w.])${Regex.escape(GBOARD_PACKAGE_NAME)}(?!\w)""")
-
-private val COMPONENTS = setOf("activity", "activity-alias", "application", "provider", "receiver", "service")
-private val CLASS_ATTRIBUTES =
-    setOf("android:name", "android:targetActivity", "android:parentActivityName", "android:backupAgent")

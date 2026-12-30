@@ -1,15 +1,13 @@
 package app.eightsix.patches.gboard.privacy
 
 import app.eightsix.patches.gboard.shared.COMPATIBILITY_GBOARD
+import app.eightsix.patches.shared.reportPlayServicesMissing
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.returnEarly
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-
-/** `ConnectionResult.SERVICE_MISSING` */
-private const val SERVICE_MISSING = 1
 
 @Suppress("unused") // Morphe finds patches by reflection.
 val disablePlayServicesPatch = patch(
@@ -19,10 +17,8 @@ val disablePlayServicesPatch = patch(
     compatibleWith(COMPATIBILITY_GBOARD)
 
     execute {
-        GetPlayServicesStatusFingerprint.method.returnEarly(SERVICE_MISSING)
+        reportPlayServicesMissing()
         CanUsePlayServicesFingerprint.method.returnEarly(false)
-        // It asks to install Play services.
-        ShowPlayServicesNotificationFingerprint.method.returnEarly()
 
         // A mounted Gboard finds the flags that a server sent to the original one, which nothing updates anymore.
         OpenStoredFlagsFingerprint.let { fingerprint ->

@@ -1,4 +1,4 @@
-package app.eightsix.extension.gboard;
+package app.eightsix.extension.shared;
 
 import android.accounts.Account;
 import android.accounts.AccountManager;
@@ -50,6 +50,10 @@ public final class GoogleAppsBlocker {
         return new Account[0];
     }
 
+    public static Account[] getAccountsByType(AccountManager manager, String type) {
+        return "com.google".equals(type) ? new Account[0] : manager.getAccountsByType(type);
+    }
+
     /** On phones from Google, the text classifier of the system is a Google app. */
     public static TextClassifier getTextClassifier(TextClassificationManager manager) {
         return TextClassifier.NO_OP;
@@ -85,13 +89,13 @@ public final class GoogleAppsBlocker {
         return !blocksService(context, intent) && context.bindService(intent, connection, flags);
     }
 
-    @SuppressLint("NewApi") // Gboard makes the same call.
+    @SuppressLint("NewApi") // The app makes the same call.
     public static boolean bindService(Context context, Intent intent, int flags, Executor executor,
                                       ServiceConnection connection) {
         return !blocksService(context, intent) && context.bindService(intent, flags, executor, connection);
     }
 
-    @SuppressLint({"NewApi", "MissingPermission"}) // Gboard makes the same call.
+    @SuppressLint({"NewApi", "MissingPermission"}) // The app makes the same call.
     public static boolean bindServiceAsUser(Context context, Intent intent, ServiceConnection connection, int flags,
                                             UserHandle user) {
         return !blocksService(context, intent) && context.bindServiceAsUser(intent, connection, flags, user);

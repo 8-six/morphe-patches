@@ -1,4 +1,4 @@
-package app.eightsix.patches.gboard.shared
+package app.eightsix.patches.shared
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -13,6 +13,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+
+private const val EXTENSIONS_PACKAGE = "Lapp/eightsix/extension/"
 
 /**
  * Makes every call of the framework method [smali] call the static method of the same name in [extensionClass] instead,
@@ -38,7 +40,7 @@ internal fun redirectCalls(extensionClass: String, smali: String) {
             ),
         ),
         // The extension calls the real method.
-        custom = { _, classDef -> !classDef.type.startsWith("$EXTENSION_PACKAGE/") },
+        custom = { _, classDef -> !classDef.type.startsWith(EXTENSIONS_PACKAGE) },
     )
     var redirected = 0
 
