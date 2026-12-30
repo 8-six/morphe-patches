@@ -3,7 +3,6 @@ package app.eightsix.patches.dialer.spam
 import app.eightsix.patches.dialer.shared.EXTENSION_PACKAGE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.StringComparisonType
-import app.morphe.patcher.methodCall
 import app.morphe.patcher.string
 
 /** Android calls it before the phone rings. */
@@ -15,20 +14,6 @@ internal object OnScreenCallFingerprint : Fingerprint(
 internal object OnStartSpamJobFingerprint : Fingerprint(
     definingClass = "Lcom/android/dialer/spam/inapp/SpamJobService;",
     name = "onStartJob",
-)
-
-/** Removes the old entries from the settings, and adds the new ones. */
-internal object ShowSettingsFingerprint : Fingerprint(
-    filters = listOf(
-        string("com/android/dialer/multibindingsettings/impl/DialerSettingsFragmentPeer\$1"),
-        methodCall(definingClass = "Landroidx/preference/Preference;", parameters = listOf(), returnType = "V"),
-        string("has banner data"),
-        methodCall(
-            definingClass = "Landroidx/preference/PreferenceGroup;",
-            parameters = listOf("Landroidx/preference/Preference;"),
-            returnType = "V",
-        ),
-    ),
 )
 
 internal object DownloadSpamListFingerprint : Fingerprint(

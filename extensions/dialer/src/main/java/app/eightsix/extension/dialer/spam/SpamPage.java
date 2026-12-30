@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
 import android.preference.ListPreference;
@@ -14,6 +15,7 @@ import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
 import android.widget.Toast;
 
+import app.eightsix.extension.dialer.EntryIcon;
 import app.eightsix.extension.shared.SettingsPage;
 
 import java.util.ArrayList;
@@ -31,12 +33,12 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
 
     /** Called for the entry in the settings of Phone. */
     public static Intent intent(Context context) {
-        return intent(context, PAGE);
+        return SettingsPage.intent(context, PAGE);
     }
 
-    /** An activity of the original manifest, because a mounted app cannot add one. */
-    static Intent intent(Context context, String action) {
-        return new Intent(action).setClassName(context, "com.google.android.gms.common.api.GoogleApiActivity");
+    /** Called for the entry in the settings of Phone. */
+    public static Drawable icon(Context context) {
+        return EntryIcon.spam(context);
     }
 
     /** Called when the activity is created. Returns false if it was not opened by this class. */

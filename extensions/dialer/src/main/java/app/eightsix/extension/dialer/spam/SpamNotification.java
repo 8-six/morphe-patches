@@ -10,6 +10,8 @@ import android.net.Uri;
 import android.telecom.Call;
 import android.telephony.PhoneNumberUtils;
 
+import app.eightsix.extension.shared.SettingsPage;
+
 import java.util.Locale;
 
 /** Tells about a spam call without a sound and without a window over the screen. */
@@ -40,7 +42,7 @@ final class SpamNotification {
                 .setContentIntent(open(context, context.getPackageManager()
                         .getLaunchIntentForPackage(context.getPackageName()), number));
         if (!number.isEmpty()) {
-            Intent allow = SpamPage.intent(context, SpamPage.ALLOW).setData(handle);
+            Intent allow = SettingsPage.intent(context, SpamPage.ALLOW).setData(handle);
             notification.addAction(new Notification.Action.Builder(null, "Allow number", open(context, allow, number))
                     .build());
         }
