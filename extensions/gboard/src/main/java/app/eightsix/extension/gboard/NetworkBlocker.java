@@ -10,6 +10,7 @@ import java.net.Socket;
 import java.net.SocketAddress;
 import java.net.URL;
 import java.net.URLConnection;
+import java.net.UnknownHostException;
 
 import javax.net.SocketFactory;
 
@@ -36,6 +37,14 @@ public final class NetworkBlocker {
     public static InputStream openStream(URL url) throws IOException {
         requireLocal(url);
         return url.openStream();
+    }
+
+    public static InetAddress[] getAllByName(String host) throws UnknownHostException {
+        throw new UnknownHostException("Network access is removed: " + host);
+    }
+
+    public static InetAddress getByName(String host) throws UnknownHostException {
+        throw new UnknownHostException("Network access is removed: " + host);
     }
 
     public static void connect(Socket socket, SocketAddress address, int timeout) throws IOException {

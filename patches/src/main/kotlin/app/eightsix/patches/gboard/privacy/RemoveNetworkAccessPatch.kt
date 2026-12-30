@@ -44,6 +44,9 @@ val removeNetworkAccessPatch = patch(
 
 private val CONNECTING_CALLS = listOf(
     "Landroid/net/Network;->openConnection(Ljava/net/URL;)Ljava/net/URLConnection;",
+    // The name of a server leaves the phone too, when it is looked up.
+    "Ljava/net/InetAddress;->getAllByName(Ljava/lang/String;)[Ljava/net/InetAddress;",
+    "Ljava/net/InetAddress;->getByName(Ljava/lang/String;)Ljava/net/InetAddress;",
     "Ljava/net/Socket;->connect(Ljava/net/SocketAddress;I)V",
     "Ljava/net/URL;->openConnection()Ljava/net/URLConnection;",
     "Ljava/net/URL;->openConnection(Ljava/net/Proxy;)Ljava/net/URLConnection;",

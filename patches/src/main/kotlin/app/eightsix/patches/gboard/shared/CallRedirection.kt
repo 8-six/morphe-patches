@@ -16,7 +16,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /**
  * Makes every call of the framework method [smali] call the static method of the same name in [extensionClass] instead,
- * which takes the object the method was called on as its first parameter.
+ * which takes the object the method was called on as its first parameter, unless the method is static itself.
  *
  * A call through a subclass counts too, because an app calls `startActivity` on its own activity.
  */
@@ -29,7 +29,12 @@ internal fun redirectCalls(extensionClass: String, smali: String) {
                 name = name,
                 parameters = TYPE.findAll(parameters).map { it.value }.toList(),
                 returnType = returnType,
-                opcodes = listOf(Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE),
+                opcodes = listOf(
+                    Opcode.INVOKE_STATIC,
+                    Opcode.INVOKE_STATIC_RANGE,
+                    Opcode.INVOKE_VIRTUAL,
+                    Opcode.INVOKE_VIRTUAL_RANGE,
+                ),
             ),
         ),
         // The extension calls the real method.
@@ -41,10 +46,12 @@ internal fun redirectCalls(extensionClass: String, smali: String) {
         val call = getInstruction<ReferenceInstruction>(index)
         if (!isSubclass((call.reference as MethodReference).definingClass, owner)) return@matchAllMethodIndicesForEach
 
+        val isStatic = call.opcode == Opcode.INVOKE_STATIC || call.opcode == Opcode.INVOKE_STATIC_RANGE
+        val receiver = if (isStatic) "" else owner
         val opcode = if (call is RegisterRangeInstruction) "invoke-static/range" else "invoke-static"
         replaceInstruction(
             index,
-            "$opcode { ${call.registerList()} }, $extensionClass->$name($owner$parameters)$returnType",
+            "$opcode { ${call.registerList()} }, $extensionClass->$name($receiver$parameters)$returnType",
         )
         redirected++
     }
