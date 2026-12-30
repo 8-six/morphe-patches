@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -59,6 +60,13 @@ public final class DictionariesPage extends Fragment {
                 ? android.R.style.Theme_DeviceDefault_DayNight
                 : android.R.style.Theme_DeviceDefault_Light);
         activity.setTitle("Dictionary downloads");
+        int nightMode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean isNight = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                && nightMode == Configuration.UI_MODE_NIGHT_YES;
+        // The theme does not set the color of the icons in the status bar.
+        if (!isNight) {
+            activity.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        }
         if (activity.getFragmentManager().findFragmentByTag(TAG) == null) {
             activity.getFragmentManager().beginTransaction()
                     .add(android.R.id.content, new DictionariesPage(), TAG)
