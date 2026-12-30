@@ -3,6 +3,7 @@ package app.eightsix.patches.gboard.clipboard
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.literal
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.newInstance
 import app.morphe.patcher.opcode
 import app.morphe.patcher.string
@@ -49,5 +50,16 @@ internal object TrimItemsFingerprint : Fingerprint(
         literal(ALL_ITEMS),
         newInstance("Ljava/util/HashSet;"),
         literal(RECENT_ITEMS),
+    ),
+)
+
+/** Puts a clip into a card. The card is the first view that gets a listener. */
+internal object BindClipFingerprint : Fingerprint(
+    classFingerprint = ClipboardAdapterFingerprint,
+    returnType = "V",
+    parameters = listOf("L", "I"),
+    filters = listOf(
+        methodCall(smali = "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"),
+        methodCall(smali = "Landroid/view/View;->setOnClickListener(Landroid/view/View\$OnClickListener;)V"),
     ),
 )

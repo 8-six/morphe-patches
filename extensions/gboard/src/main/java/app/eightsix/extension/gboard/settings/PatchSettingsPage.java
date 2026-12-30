@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.preference.PreferenceCategory;
 
 import app.eightsix.extension.gboard.calculator.Calculator;
+import app.eightsix.extension.gboard.clipboard.ClipButtons;
 import app.eightsix.extension.gboard.dictionaries.DictionariesPage;
 import app.eightsix.extension.gboard.groups.GroupsSection;
 import app.eightsix.extension.gboard.themes.ImageThemesPreference;
@@ -29,9 +30,15 @@ public final class PatchSettingsPage extends PreferencePage {
             if (hasDictionaries()) DictionariesPage.addTo(this, downloads);
             if (hasImageThemes()) downloads.addPreference(new ImageThemesPreference(getActivity()));
         }
-        if (hasCalculator()) {
+        if (hasCalculator() || hasClipButtons()) {
             PreferenceCategory tools = category("Tools");
-            toggle(tools, Calculator.SWITCH, "Results of calculations", "Shows 96 above the letters after 12*8");
+            if (hasCalculator()) {
+                toggle(tools, Calculator.SWITCH, "Results of calculations", "Shows 96 above the letters after 12*8");
+            }
+            if (hasClipButtons()) {
+                toggle(tools, ClipButtons.SWITCH, "Buttons in the clipboard",
+                        "One for each link, email address and number in a text");
+            }
         }
         if (hasConnectedGroups()) GroupsSection.addTo(this);
     }
@@ -53,6 +60,11 @@ public final class PatchSettingsPage extends PreferencePage {
 
     /** The patch "Results of calculations" changes the result. */
     private static boolean hasCalculator() {
+        return false;
+    }
+
+    /** The patch "Buttons in the clipboard" changes the result. */
+    private static boolean hasClipButtons() {
         return false;
     }
 }
