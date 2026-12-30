@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-30T14:44:11",
-  "description": "## [1.4.1](https://github.com/8-six/morphe-patches/compare/v1.4.0...v1.4.1) (2026-12-30)\n\n### Bug Fixes\n\n* **gboard:** Import all selected dictionaries when the page closes ([df9fb2b](https://github.com/8-six/morphe-patches/commit/df9fb2bf2a81d2b4663dd448db530b011caacabc))\n* **gboard:** Move the cursor with a quick swipe on the space bar ([585fc2a](https://github.com/8-six/morphe-patches/commit/585fc2a8cc8aa25006d7729904bdf8eaea60f662))\n\n### Performance Improvements\n\n* **gboard:** Open and search the list of dictionaries faster ([ce37198](https://github.com/8-six/morphe-patches/commit/ce37198bfdb12c487313cc907806a6eea16280a4))",
-  "download_url": "https://github.com/8-six/morphe-patches/releases/download/v1.4.1/patches-1.4.1.mpp",
+  "created_at": "2026-12-30T19:08:44",
+  "description": "## [1.5.0](https://github.com/8-six/morphe-patches/compare/v1.4.1...v1.5.0) (2026-12-30)\n\n### Features\n\n* **gboard:** Download the image themes of the theme page ([56dfc03](https://github.com/8-six/morphe-patches/commit/56dfc036e187e6586dc5e870e248edb91b564ff9))\n* **gboard:** Show the groups in the settings before you save them ([a7a3df5](https://github.com/8-six/morphe-patches/commit/a7a3df50ffe453e3eaad22b7900eb1c6f2e7d0a1))\n* **gboard:** Show the toolbar with its icons in the group settings ([9c85772](https://github.com/8-six/morphe-patches/commit/9c85772aa09e64ee427733d63355e0f883e9476a))\n\n### Bug Fixes\n\n* **gboard:** Keep the suggestions in one group ([e047098](https://github.com/8-six/morphe-patches/commit/e047098d572791862b311fdc6940981901c5715d))",
+  "download_url": "https://github.com/8-six/morphe-patches/releases/download/v1.5.0/patches-1.5.0.mpp",
   "signature_download_url": "",
-  "version": "1.4.1"
+  "version": "1.5.0"
 }
