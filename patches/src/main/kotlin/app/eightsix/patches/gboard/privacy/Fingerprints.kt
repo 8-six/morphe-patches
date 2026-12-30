@@ -2,6 +2,7 @@ package app.eightsix.patches.gboard.privacy
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.StringComparisonType
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.string
 
 /** `GooglePlayServicesUtil.isGooglePlayServicesAvailable`, which returns the code of a `ConnectionResult`. */
@@ -27,6 +28,19 @@ internal object CanUsePlayServicesFingerprint : Fingerprint(
     classFingerprint = GCoreUtilsFingerprint,
     returnType = "Z",
     parameters = listOf(),
+)
+
+internal object LauncherOnResumeFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/libraries/inputmethod/launcher/LauncherActivity;",
+    name = "onResume",
+    filters = listOf(methodCall(definingClass = "Landroid/app/Activity;", name = "onResume")),
+)
+
+/** Opens the setup or the settings. The parameter is whether a dynamic link was handled. */
+internal object LauncherContinueFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/libraries/inputmethod/launcher/LauncherActivity;",
+    returnType = "V",
+    parameters = listOf("Z"),
 )
 
 internal object IsHttpEngineEnabledFingerprint : Fingerprint(
