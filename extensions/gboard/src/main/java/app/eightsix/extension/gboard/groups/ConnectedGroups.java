@@ -83,7 +83,8 @@ public final class ConnectedGroups {
         List<Segment> header = new ArrayList<>(toolbar);
         header.addAll(suggestions);
         join(header);
-        separate(header, !suggestions.isEmpty());
+        alignEnd(header, groups.get(Part.KEYS));
+        separate(header, toolbar);
         join(groups.get(Part.CLIPBOARD_BAR));
         join(groups.get(Part.EMOJI_CATEGORIES));
         join(groups.get(Part.EMOJI_TABS));
@@ -140,10 +141,21 @@ public final class ConnectedGroups {
         }
     }
 
-    /** Opens the spaces that the user selected. The suggestions take the place of the buttons in the middle. */
-    private void separate(List<Segment> row, boolean hasSuggestions) {
+    /** Without a microphone, Gboard leaves a small space after the last button. */
+    private void alignEnd(List<Segment> row, List<Segment> keys) {
+        if (row.isEmpty()) return;
+        int end = 0;
+        for (Segment key : keys) end = Math.max(end, key.area.right);
+        Rect last = row.get(row.size() - 1).area;
+        if (end > last.right && end - last.right <= CLOSED_SPACE * density) last.right = end;
+    }
+
+    /** Opens the spaces that the user selected. The suggestions are one group, in the place of the middle buttons. */
+    private void separate(List<Segment> row, List<Segment> buttons) {
         if (row.size() < 2) return;
-        if (!hasSuggestions) {
+        boolean hasAllButtons = false;
+        for (Segment button : buttons) hasAllButtons |= isMiddleButton(button.view.getClass().getSimpleName());
+        if (hasAllButtons) {
             List<String> names = new ArrayList<>();
             for (Segment segment : row) names.add(String.valueOf(segment.view.getContentDescription()));
             settings.saveButtons(names);
@@ -153,8 +165,15 @@ public final class ConnectedGroups {
             return;
         }
         int last = row.size() - 1;
-        if (settings.isSeparated(1)) open(row.get(0), row.get(1));
-        if (settings.isSeparated(settings.buttonCount() - 1)) open(row.get(last - 1), row.get(last));
+        if (settings.isSeparated(1) && buttons.contains(row.get(0))) open(row.get(0), row.get(1));
+        if (settings.isSeparated(settings.buttonCount() - 1) && buttons.contains(row.get(last))) {
+            open(row.get(last - 1), row.get(last));
+        }
+    }
+
+    /** The first and the last button stay in the toolbar while it shows suggestions. */
+    private static boolean isMiddleButton(String className) {
+        return className.startsWith("AccessPointsBarItem");
     }
 
     private void open(Segment left, Segment right) {
@@ -234,7 +253,7 @@ public final class ConnectedGroups {
             area.left += key.getPaddingLeft();
             area.right -= key.getPaddingRight();
             area.inset(0, Math.round(area.height() * 0.09f));
-            if (name.startsWith("AccessPointsBarItem") || id.startsWith("key_pos_header_")) {
+            if (isMiddleButton(name) || id.startsWith("key_pos_header_")) {
                 add(Part.TOOLBAR, key, area, null);
             } else if (!id.isEmpty()) {
                 add(Part.CLIPBOARD_BAR, key, area, null);
