@@ -14,6 +14,8 @@ import android.graphics.drawable.Drawable;
 import android.view.animation.OvershootInterpolator;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Draws one segment of a group in the color of the background that it replaces. */
 final class SegmentDrawable extends Drawable {
@@ -29,6 +31,7 @@ final class SegmentDrawable extends Drawable {
     private final RectF insets = new RectF();
     private final float[] radii = new float[8];
     private final float[] drawnRadii = new float[8];
+    private final Map<Integer, Integer> stateColors = new HashMap<>();
     private Drawable colorSource;
     private Integer normalColor;
     private int fallbackColor;
@@ -46,6 +49,7 @@ final class SegmentDrawable extends Drawable {
     /** Sets a different background to get the color from. */
     void setColorSource(Drawable drawable) {
         colorSource = drawable;
+        stateColors.clear();
         normalColor = null;
         updateColor();
     }
@@ -95,7 +99,8 @@ final class SegmentDrawable extends Drawable {
 
     private int color(int[] state) {
         if (colorSource == null || isUniform && !isSelected(state)) return fallbackColor;
-        int color = sample(colorSource, state);
+        // Each touch changes the state, and a sample needs a bitmap.
+        int color = stateColors.computeIfAbsent(Arrays.hashCode(state), key -> sample(colorSource, state));
         return Color.alpha(color) == 0 ? fallbackColor : color;
     }
 

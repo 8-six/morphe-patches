@@ -39,6 +39,22 @@ final class Segment {
         }
     }
 
+    /** Returns a number that changes when the segment needs a different shape. */
+    long layout() {
+        long layout = System.identityHashCode(drawable);
+        layout = 31 * layout + bounds.hashCode();
+        layout = 31 * layout + area.hashCode();
+        layout = 31 * layout + drawable.normalColor();
+        if (list == null) return layout;
+
+        layout = 31 * layout + listBounds.hashCode();
+        for (int direction = -1; direction <= 1; direction += 2) {
+            layout = 2 * layout + (list.canScrollVertically(direction) ? 1 : 0);
+            layout = 2 * layout + (list.canScrollHorizontally(direction) ? 1 : 0);
+        }
+        return layout;
+    }
+
     static void remove(View view) {
         if (view.getBackground() instanceof SegmentDrawable) {
             view.setBackground(((SegmentDrawable) view.getBackground()).source);

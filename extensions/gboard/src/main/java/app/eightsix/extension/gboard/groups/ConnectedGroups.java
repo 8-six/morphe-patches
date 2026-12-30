@@ -37,6 +37,9 @@ public final class ConnectedGroups {
     /** The number of visible keys for each color. */
     private final Map<Integer, Integer> colorCounts = new HashMap<>();
     private int keyColor;
+    private final Map<Class<?>, String> classNames = new HashMap<>();
+    /** Describes the segments of the last frame. Most frames have the same ones. */
+    private long lastLayout;
 
     private ConnectedGroups(InputMethodService service) {
         settings = new GroupSettings(service);
@@ -66,6 +69,14 @@ public final class ConnectedGroups {
         colorCounts.clear();
         new Search(root).find(root, false, null);
         updateKeyColor();
+
+        long layout = settings.changes();
+        for (List<Segment> group : groups.values()) {
+            for (Segment segment : group) layout = 31 * layout + segment.layout();
+            layout = 31 * layout + group.size();
+        }
+        if (layout == lastLayout) return;
+        lastLayout = layout;
 
         List<Segment> toolbar = groups.get(Part.TOOLBAR);
         List<Segment> suggestions = groups.get(Part.SUGGESTIONS);
@@ -179,7 +190,7 @@ public final class ConnectedGroups {
         void find(View view, boolean isHeader, View list) {
             if (view.getVisibility() != View.VISIBLE || view.getWidth() == 0 || view.getHeight() == 0) return;
             // The names of these classes are not obfuscated.
-            String name = view.getClass().getSimpleName();
+            String name = classNames.computeIfAbsent(view.getClass(), Class::getSimpleName);
             switch (name) {
                 case "EmojiView":
                     add(Part.EMOJIS, view, bounds(view), list);
@@ -303,7 +314,7 @@ public final class ConnectedGroups {
                 area.inset(-half, -half);
                 add(part, card, area, list);
                 for (View outer = (View) card.getParent(); outer != grid; outer = (View) outer.getParent()) {
-                    if (outer.getBackground() != null) outer.getBackground().setAlpha(settings.isOn(part) ? 0 : 255);
+                    if (outer.getBackground() != null) setHidden(outer.getBackground(), settings.isOn(part));
                 }
             }
             return hasCards;
@@ -338,17 +349,25 @@ public final class ConnectedGroups {
             if (card == null || card.getBackground() == null || card.getChildCount() < 2) return;
             boolean isOn = settings.isOn(Part.POPUPS);
             View mark = card.getChildAt(0);
-            card.getBackground().setAlpha(255);
+            setHidden(card.getBackground(), isOn);
             int markColor = 0;
-            if (mark.getBackground() != null) {
-                mark.getBackground().setAlpha(255);
-                if (mark.getVisibility() == View.VISIBLE) markColor = SegmentDrawable.normalColor(mark.getBackground());
-                mark.getBackground().setAlpha(isOn ? 0 : 255);
+            Drawable markBackground = mark.getBackground();
+            if (markBackground != null) {
+                if (!keyColors.containsKey(markBackground)) {
+                    keyColors.put(markBackground, SegmentDrawable.normalColor(markBackground));
+                }
+                if (mark.getVisibility() == View.VISIBLE) markColor = keyColors.get(markBackground);
+                setHidden(markBackground, isOn);
             }
-            card.getBackground().setAlpha(isOn ? 0 : 255);
             Rect markBounds = bounds(mark);
             markBounds.offset(Math.round(mark.getTranslationX()), Math.round(mark.getTranslationY()));
             addLetters(card.getChildAt(1), markBounds, markColor);
+        }
+
+        /** A change of the alpha draws one more frame, which calls this method again. */
+        private void setHidden(Drawable background, boolean isHidden) {
+            int alpha = isHidden ? 0 : 255;
+            if (background.getAlpha() != alpha) background.setAlpha(alpha);
         }
 
         private void addLetters(View view, Rect markBounds, int markColor) {

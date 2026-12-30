@@ -2,8 +2,11 @@ package app.eightsix.extension.gboard.groups;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** The values that the user selects on {@link GroupsPage}. */
@@ -22,10 +25,26 @@ final class GroupSettings {
 
     private final SharedPreferences preferences;
     private final float density;
+    /** The keyboard reads the values for each frame, and most of them are text in the preferences. */
+    private final Map<String, Boolean> switches = new HashMap<>();
+    private final Map<String, Float> sizes = new HashMap<>();
+    private int changes;
+    /** Android does not keep the listener. */
+    private final OnSharedPreferenceChangeListener listener = (preferences, key) -> {
+        switches.clear();
+        sizes.clear();
+        changes++;
+    };
 
     GroupSettings(Context context) {
         preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
         density = context.getResources().getDisplayMetrics().density;
+        preferences.registerOnSharedPreferenceChangeListener(listener);
+    }
+
+    /** Returns a different number after each change. */
+    int changes() {
+        return changes;
     }
 
     static int defaultSize(String key) {
@@ -46,12 +65,13 @@ final class GroupSettings {
     }
 
     boolean isOn(String key) {
-        return preferences.getBoolean(key, true);
+        return switches.computeIfAbsent(key, name -> preferences.getBoolean(name, true));
     }
 
     /** Returns the size in pixels. */
     float size(String key) {
-        return Integer.parseInt(preferences.getString(key, String.valueOf(defaultSize(key)))) * density;
+        return sizes.computeIfAbsent(key, name ->
+                Integer.parseInt(preferences.getString(name, String.valueOf(defaultSize(name)))) * density);
     }
 
     /** Tells if there is a separator after the button at this position, which starts at 1. */
