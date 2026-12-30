@@ -93,6 +93,11 @@ If you turn off voice typing, the other buttons use the space of the microphone.
 1. Open the menu of the toolbar and select the pencil.
 2. Hold a button and drag it to the circle at the end of the toolbar.
 
+### Use the computer keys
+
+Open the menu of the toolbar and select "Computer keys". Ctrl and Alt apply to the next key only. Hold one of them to
+keep it on, and tap it to turn it off.
+
 ### Change the connected groups
 
 Open the settings of Gboard and select "Patch settings". The page changes each part of the keyboard. "Groups of buttons"
