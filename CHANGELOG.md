@@ -1,3 +1,14 @@
+## [1.4.1](https://github.com/8-six/morphe-patches/compare/v1.4.0...v1.4.1) (2026-12-30)
+
+### Bug Fixes
+
+* **gboard:** Import all selected dictionaries when the page closes ([df9fb2b](https://github.com/8-six/morphe-patches/commit/df9fb2bf2a81d2b4663dd448db530b011caacabc))
+* **gboard:** Move the cursor with a quick swipe on the space bar ([585fc2a](https://github.com/8-six/morphe-patches/commit/585fc2a8cc8aa25006d7729904bdf8eaea60f662))
+
+### Performance Improvements
+
+* **gboard:** Open and search the list of dictionaries faster ([ce37198](https://github.com/8-six/morphe-patches/commit/ce37198bfdb12c487313cc907806a6eea16280a4))
+
 ## [1.4.0](https://github.com/8-six/morphe-patches/compare/v1.3.0...v1.4.0) (2026-12-30)
 
 ### Features
