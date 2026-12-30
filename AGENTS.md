@@ -5,7 +5,8 @@ This file uses ASD-STE100 Simplified Technical English. These instructions apply
 ## Project
 
 The repository contains patches for Android apps. Gradle builds them into one `.mpp` file, and Morphe applies that file
-to an APK. The apps are Gboard and Phone by Google. The folder `shared` contains the code that more than one app uses.
+to an APK. The apps are Gboard, Phone by Google, Google Docs and Google Sheets. The folder `shared` contains the code
+that more than one app uses. Docs and Sheets have the same patches, in the folder `office`.
 
 | Path                                                 | Contents                                                          |
 | :--------------------------------------------------- | :---------------------------------------------------------------- |

@@ -2,13 +2,24 @@
 
 Patches for Android apps, for use with [Morphe](https://morphe.software).
 
-| App             | Version       | Contents                                                                               |
-| :-------------- | :------------ | :------------------------------------------------------------------------------------- |
-| Gboard          | 18.8.4, arm64 | Gboard works without network access and does not use the other Google apps.            |
-| Phone by Google | 250.0, arm64  | Phone works without network access and does not send the numbers of callers to Google. |
+| App             | Version               | Contents                                                                                          |
+| :-------------- | :-------------------- | :------------------------------------------------------------------------------------------------ |
+| Gboard          | 18.8.4, arm64         | Gboard works without network access and does not use the other Google apps.                       |
+| Phone by Google | 250.0, arm64          | Phone works without network access and does not send the numbers of callers to Google.            |
+| Google Docs     | 1.26.511.00.90, arm64 | Docs edits the Word files on the phone, without an account and without network access.            |
+| Google Sheets   | 1.26.511.00.90, arm64 | Sheets edits the Excel and CSV files on the phone, without an account and without network access. |
 
 You can install a patched app as a second app, or mount it over the original. Both types are tested on one phone with
 Android 14.
+
+Android does not compile the code of a mounted app, so the app starts slowly. After each mount, run this command as root
+with the package of the app:
+
+```sh
+cmd package compile -m speed-profile -f com.google.android.dialer
+```
+
+In a test, Phone started in 2.3 seconds without the command and in 0.6 seconds with it.
 
 ## Phone by Google
 
@@ -61,6 +72,25 @@ Open the settings of Gboard and select "Connected groups". The page changes each
 the parts and their corners. It can also divide the toolbar with separators.
 
 Themes without key borders keep their keys as they are.
+
+## Google Docs and Google Sheets
+
+The first page has buttons to make and to open a file. It lists the files that you opened. To remove a file from the
+list, hold it.
+
+- The files stay on the phone. The app saves your changes in the file when you close it or go to a different app.
+- Docs opens `.docx` and `.doc` files. Sheets opens `.xlsx`, `.xls`, `.csv` and `.tsv` files.
+- The apps do not open Google documents. Docs does not open `.odt`, `.rtf` and `.txt` files, and Sheets does not open
+  `.ods` files, because Google converts them on its servers.
+- To make a PDF, select "Share & export" and "Print" in the menu. Sheets also has "Save as".
+- A font that is not in the app shows as Arial, because Docs downloads the other fonts. The file keeps the font.
+
+The app follows the theme of the phone.
+
+### Change the format bar
+
+Select "Connected groups" on the first page. The page changes the format bar, the space between the buttons and their
+corners.
 
 ## Build
 
