@@ -1,0 +1,14 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+node_modules/
+
+.idea/
+
+*.apk
+*.apkm
+*.xapk
+
+# `./gradlew generateSigningKey` writes the private key here.
+morphe-signing.key

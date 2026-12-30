@@ -1,0 +1,40 @@
+{
+  "branches": ["main"],
+  "preset": "conventionalcommits",
+  "plugins": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    [
+      "@MorpheApp/changelog",
+      {
+        "releaseJson": {
+          "path": "patches-bundle.json",
+          "downloadUrlTemplate": "https://${host}/${owner}/${repo}/releases/download/v${version}/patches-${version}.mpp",
+          "signatureUrlTemplate": ""
+        }
+      }
+    ],
+    "gradle-semantic-release-plugin",
+    [
+      "@semantic-release/git",
+      {
+        "assets": ["CHANGELOG.md", "gradle.properties"],
+        "message": "chore: release v${nextRelease.version} [skip ci]"
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": "patches/build/libs/patches-+([0-9.]).mpp",
+        "successComment": false,
+        "failComment": false
+      }
+    ],
+    [
+      "@semantic-release/exec",
+      {
+        "successCmd": "git add patches-bundle.json && git commit -m 'chore: publish v${nextRelease.version} to Morphe Manager [skip ci]' && git pull --rebase --autostash origin ${branch.name} && git push origin HEAD:${branch.name}"
+      }
+    ]
+  ]
+}

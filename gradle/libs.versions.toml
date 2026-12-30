@@ -1,0 +1,4 @@
+# The Gradle plugin reads both by these names. The pair comes from morphe-patches-template: update them together.
+[versions]
+morphe-patcher = "2.9.2"
+smali = "a68ae1212f"
