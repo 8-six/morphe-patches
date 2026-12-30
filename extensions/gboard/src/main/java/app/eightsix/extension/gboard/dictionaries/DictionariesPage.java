@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.LocaleList;
 import android.os.Looper;
 import android.os.Process;
 import android.preference.Preference;
@@ -34,9 +35,12 @@ import app.eightsix.extension.shared.SettingsPage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /** The page that lists the dictionaries, downloads them and imports files. */
@@ -49,6 +53,10 @@ public final class DictionariesPage extends Fragment {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private final Set<Dictionary> downloads = new HashSet<>();
+    /** Android needs some time to find each name, so the search does not ask for it again. */
+    private final Map<Dictionary, String> names = new HashMap<>();
+    /** All dictionaries, in the order of the page. */
+    private final List<Dictionary> sorted = new ArrayList<>();
     private Context context;
     private DictionaryCatalog catalog;
     private ArrayAdapter<Dictionary> list;
@@ -130,12 +138,13 @@ public final class DictionariesPage extends Fragment {
             public View getView(int position, View recycled, ViewGroup parent) {
                 View row = super.getView(position, recycled, parent);
                 Dictionary dictionary = getItem(position);
-                ((TextView) row.findViewById(android.R.id.text1)).setText(dictionary.displayName());
+                ((TextView) row.findViewById(android.R.id.text1)).setText(names.get(dictionary));
                 ((TextView) row.findViewById(android.R.id.text2)).setText(
                         dictionary.languageTag + " · " + state(dictionary));
                 return row;
             }
         };
+        sort();
         refresh();
 
         ListView languages = new ListView(context);
@@ -162,32 +171,42 @@ public final class DictionariesPage extends Fragment {
         return Formatter.formatShortFileSize(context, dictionary.downloadSize);
     }
 
+    /** The languages of the phone are first. The language of the names can change with each new view. */
+    private void sort() {
+        names.clear();
+        sorted.clear();
+        List<Dictionary> others = new ArrayList<>();
+        Set<String> languagesOfPhone = languagesOfPhone();
+        for (Dictionary dictionary : catalog.dictionaries) {
+            names.put(dictionary, dictionary.displayName());
+            String language = Locale.forLanguageTag(dictionary.languageTag).getLanguage();
+            (languagesOfPhone.contains(language) ? sorted : others).add(dictionary);
+        }
+        Comparator<Dictionary> byName = Comparator.comparing(names::get, String.CASE_INSENSITIVE_ORDER);
+        sorted.sort(byName);
+        others.sort(byName);
+        sorted.addAll(others);
+    }
+
+    private Set<String> languagesOfPhone() {
+        Set<String> languages = new HashSet<>();
+        LocaleList locales = getResources().getConfiguration().getLocales();
+        for (int index = 0; index < locales.size(); index++) languages.add(locales.get(index).getLanguage());
+        return languages;
+    }
+
     private void refresh() {
         List<Dictionary> matches = new ArrayList<>();
-        for (Dictionary dictionary : catalog.dictionaries) {
-            String name = dictionary.displayName().toLowerCase(Locale.getDefault());
+        for (Dictionary dictionary : sorted) {
+            String name = names.get(dictionary).toLowerCase(Locale.getDefault());
             String tag = dictionary.languageTag.toLowerCase(Locale.ROOT);
             if (name.contains(query) || tag.contains(query)) matches.add(dictionary);
         }
-        matches.sort((left, right) -> {
-            int byLanguageOfPhone = Boolean.compare(isLanguageOfPhone(right), isLanguageOfPhone(left));
-            return byLanguageOfPhone != 0 ? byLanguageOfPhone
-                    : left.displayName().compareToIgnoreCase(right.displayName());
-        });
 
         list.setNotifyOnChange(false);
         list.clear();
         list.addAll(matches);
         list.notifyDataSetChanged();
-    }
-
-    private boolean isLanguageOfPhone(Dictionary dictionary) {
-        String language = Locale.forLanguageTag(dictionary.languageTag).getLanguage();
-        android.os.LocaleList locales = getResources().getConfiguration().getLocales();
-        for (int index = 0; index < locales.size(); index++) {
-            if (locales.get(index).getLanguage().equals(language)) return true;
-        }
-        return false;
     }
 
     private void download(Dictionary dictionary) {
