@@ -8,7 +8,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
-import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.view.View;
 import android.view.ViewGroup;
@@ -49,10 +48,6 @@ final class PageCards {
         int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                 | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         activity.getWindow().getInsetsController().setSystemBarsAppearance(isNight ? 0 : light, light);
-        if (activity.getActionBar() != null) {
-            activity.getActionBar().setBackgroundDrawable(new ColorDrawable(page));
-            activity.getActionBar().setElevation(0);
-        }
         new PageCards(activity, list, isNight).connect();
     }
 
@@ -92,7 +87,6 @@ final class PageCards {
     /** The titles of the categories are not cards. */
     private boolean isCard(int position) {
         return position >= 0 && position < list.getCount()
-                && list.getItemAtPosition(position) instanceof Preference
                 && !(list.getItemAtPosition(position) instanceof PreferenceCategory);
     }
 

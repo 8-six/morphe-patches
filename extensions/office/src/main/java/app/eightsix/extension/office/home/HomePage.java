@@ -17,7 +17,6 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.LinearLayout.LayoutParams;
 import android.widget.ListView;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import app.eightsix.extension.office.groups.GroupsPage;
@@ -98,19 +97,8 @@ public final class HomePage extends PreferenceFragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        if (getActivity().getActionBar() != null) getActivity().getActionBar().hide();
         LinearLayout page = new LinearLayout(getActivity());
         page.setOrientation(LinearLayout.VERTICAL);
-        // Newer versions draw the page behind the bars of the system.
-        page.setFitsSystemWindows(true);
-
-        TextView title = new TextView(getActivity(), null, 0, android.R.style.TextAppearance_DeviceDefault_Large);
-        title.setText(kind.title);
-        title.setTextSize(36);
-        title.setPadding(dp(28), dp(48), dp(28), dp(16));
-        title.setAccessibilityHeading(true);
-        page.addView(title);
-
         View files = super.onCreateView(inflater, page, savedInstanceState);
         page.addView(files, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
         page.addView(buttons());
