@@ -1,6 +1,8 @@
 package app.eightsix.extension.shared;
 
+import android.app.DownloadManager;
 import android.net.Network;
+import android.webkit.WebView;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -11,6 +13,7 @@ import java.net.SocketAddress;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.UnknownHostException;
+import java.util.Map;
 
 import javax.net.SocketFactory;
 
@@ -71,6 +74,22 @@ public final class NetworkBlocker {
     public static Socket createSocket(SocketFactory factory, InetAddress address, int port, InetAddress localAddress,
                                       int localPort) throws IOException {
         throw blocked(address);
+    }
+
+    public static long enqueue(DownloadManager manager, DownloadManager.Request request) {
+        throw new SecurityException("Network access is removed");
+    }
+
+    public static void loadUrl(WebView view, String url) {
+        if (isLocal(url)) view.loadUrl(url);
+    }
+
+    public static void loadUrl(WebView view, String url, Map<String, String> headers) {
+        if (isLocal(url)) view.loadUrl(url, headers);
+    }
+
+    private static boolean isLocal(String url) {
+        return url == null || !url.regionMatches(true, 0, "http", 0, 4);
     }
 
     /** The apps also open files through URLs. */

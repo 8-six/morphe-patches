@@ -33,6 +33,7 @@ import android.view.textclassifier.TextClassifier;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.concurrent.Executor;
 
 /**
@@ -42,6 +43,11 @@ import java.util.concurrent.Executor;
 @SuppressWarnings({"unused", "deprecation"})
 public final class GoogleAppsBlocker {
     private static final String TAG = "GoogleAppsBlocker";
+
+    /** The authorities of these apps do not start with the name of the package. */
+    private static final Map<String, String> OWN_AUTHORITIES = Map.of(
+            "com.google.android.apps.docs.editors.docs", "com.google.android.apps.docs.editors.kix",
+            "com.google.android.apps.docs.editors.sheets", "com.google.android.apps.docs.editors.trix");
 
     private GoogleAppsBlocker() {
     }
@@ -227,7 +233,10 @@ public final class GoogleAppsBlocker {
     private static boolean blocksAuthority(String authority) {
         // The authority of another user's provider is "10@com.example".
         String name = authority.substring(authority.indexOf('@') + 1);
-        return blocks(name, Application.getProcessName().split(":")[0]);
+        String ownPackage = Application.getProcessName().split(":")[0];
+        String ownAuthority = OWN_AUTHORITIES.get(ownPackage);
+        if (ownAuthority != null && (name + ".").startsWith(ownAuthority + ".")) return false;
+        return blocks(name, ownPackage);
     }
 
     private static boolean blocks(String name, String ownPackage) {

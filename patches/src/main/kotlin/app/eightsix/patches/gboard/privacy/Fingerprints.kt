@@ -33,9 +33,3 @@ internal object LauncherContinueFingerprint : Fingerprint(
 internal object OpenStoredFlagsFingerprint : Fingerprint(
     filters = listOf(string("flag_value"), string("flag_override")),
 )
-
-internal object StartNativeCrashHandlerFingerprint : Fingerprint(
-    definingClass = "Lcom/google/android/libraries/performance/primes/metrics/crash/NativeCrashHandlerImpl;",
-    returnType = "V",
-    filters = listOf(string("Primes-nativecrash-sidecar")),
-)
