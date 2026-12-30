@@ -57,3 +57,14 @@ internal object IsPlayServicesCronetEnabledFingerprint : Fingerprint(
     definingClass = "Lcom/google/android/gms/net/PlayServicesCronetProvider;",
     name = "isEnabled",
 )
+
+/** All the loggers call this method of Clearcut, the logging library of Google. It returns a task. */
+internal object SendLogFingerprint : Fingerprint(
+    filters = listOf(string("resolveComplianceData should not be invoked more than once per log.")),
+)
+
+internal object StartNativeCrashHandlerFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/libraries/performance/primes/metrics/crash/NativeCrashHandlerImpl;",
+    returnType = "V",
+    filters = listOf(string("Primes-nativecrash-sidecar")),
+)
