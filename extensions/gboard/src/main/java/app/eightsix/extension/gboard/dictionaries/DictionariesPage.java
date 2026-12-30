@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Process;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.format.Formatter;
@@ -47,6 +48,7 @@ public final class DictionariesPage extends Fragment {
     private DictionaryCatalog catalog;
     private ArrayAdapter<Dictionary> list;
     private String query = "";
+    private volatile boolean hasImported;
 
     /** Called when the activity is created. Returns false if it was not opened for this page. */
     public static boolean show(Activity activity) {
@@ -56,7 +58,7 @@ public final class DictionariesPage extends Fragment {
         activity.setTheme(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                 ? android.R.style.Theme_DeviceDefault_DayNight
                 : android.R.style.Theme_DeviceDefault_Light);
-        activity.setTitle("Dictionaries");
+        activity.setTitle("Dictionary downloads");
         if (activity.getFragmentManager().findFragmentByTag(TAG) == null) {
             activity.getFragmentManager().beginTransaction()
                     .add(android.R.id.content, new DictionariesPage(), TAG)
@@ -209,6 +211,13 @@ public final class DictionariesPage extends Fragment {
         }, TAG).start();
     }
 
+    /** Gboard only looks for dictionaries when it starts, and Android starts the keyboard again by itself. */
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (hasImported && getActivity().isFinishing()) Process.killProcess(Process.myPid());
+    }
+
     /** Copies the file next to the others, and returns what to tell about it. */
     private String importFile(Context context, Uri uri) {
         File copy = null;
@@ -223,6 +232,7 @@ public final class DictionariesPage extends Fragment {
                 // The name of the file is up to the browser, so only its content tells the language.
                 if (!dictionary.sha256.equals(sha256)) continue;
                 if (!copy.renameTo(dictionary.file)) throw new IOException("Cannot create " + dictionary.file);
+                hasImported = true;
                 return displayName(dictionary) + " is imported";
             }
             return "This is not a dictionary of this version, or the download is incomplete";

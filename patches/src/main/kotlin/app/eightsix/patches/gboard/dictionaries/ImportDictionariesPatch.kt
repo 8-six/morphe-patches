@@ -23,8 +23,8 @@ private const val CATALOG_ASSET = "assets/eightsix/dictionaries.json"
 @Suppress("unused") // Morphe finds patches by reflection.
 val importDictionariesPatch = patch(
     name = "Import dictionaries",
-    description = "Lists the dictionaries of Google in the settings of Gboard, under Dictionary. The browser downloads " +
-        "them, and Gboard imports the files.",
+    description = "Lists the dictionaries of Google in the settings of Gboard. The browser downloads them, and " +
+        "Gboard imports the files.",
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
     // Gboard would download the dictionaries by itself.
@@ -72,18 +72,28 @@ val importDictionariesPatch = patch(
             resourceFile(CATALOG_ASSET).apply { parentFile.mkdirs() }.outputStream().use(input::copyTo)
         }
 
-        resourceXml("res/xml/setting_dictionary.xml").use { settings ->
-            settings.root.insertChild(0, "Preference") {
-                setAttribute("android:key", "eightsix_dictionaries")
-                setAttribute("android:title", "Dictionaries")
-                setAttribute("android:summary", "Download and import languages")
-                setAttribute("android:persistent", "false")
-                appendChild("intent") {
-                    setAttribute("android:action", "app.eightsix.DICTIONARIES")
-                    setAttribute("android:targetPackage", GBOARD_PACKAGE_NAME)
-                    setAttribute("android:targetClass", "com.google.android.gms.common.api.GoogleApiActivity")
+        for (path in SETTINGS) {
+            resourceXml(path).use { settings ->
+                val personalDictionary = settings.elementByAttribute(
+                    "android:fragment",
+                    "com.google.android.apps.inputmethod.latin.preference.dictionary.LatinDictionarySettingsFragment",
+                )
+
+                personalDictionary.parent!!.insertChild(personalDictionary.index + 1, personalDictionary.tag) {
+                    setAttribute("android:icon", personalDictionary.attribute("android:icon")!!)
+                    setAttribute("android:key", "eightsix_dictionaries")
+                    setAttribute("android:title", "Dictionary downloads")
+                    setAttribute("android:persistent", "false")
+                    appendChild("intent") {
+                        setAttribute("android:action", "app.eightsix.DICTIONARIES")
+                        setAttribute("android:targetPackage", GBOARD_PACKAGE_NAME)
+                        setAttribute("android:targetClass", "com.google.android.gms.common.api.GoogleApiActivity")
+                    }
                 }
             }
         }
     }
 }
+
+/** Gboard picks one of the two by a flag. */
+private val SETTINGS = listOf("res/xml/settings.xml", "res/xml/settings_legacy.xml")
