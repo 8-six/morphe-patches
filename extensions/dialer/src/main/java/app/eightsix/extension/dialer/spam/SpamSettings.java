@@ -23,6 +23,7 @@ final class SpamSettings {
     static final String BLOCKED_PREFIXES = "blocked_prefixes";
     static final String ALLOWED_PREFIXES = "allowed_prefixes";
 
+    static final String GOOGLE_CHECK = "google_check";
     static final String GOOGLE_LIST = "google_list";
     static final String COUNTRY = "country";
     static final String INTERVAL_HOURS = "interval_hours";

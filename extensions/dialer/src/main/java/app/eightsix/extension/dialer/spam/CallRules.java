@@ -15,7 +15,7 @@ import android.telephony.TelephonyManager;
 import java.time.Duration;
 import java.util.List;
 
-/** Tells if a call is spam. All the checks use data that is on the phone. */
+/** Tells if a call is spam. Only {@link SpamCheck} uses data that is not on the phone. */
 final class CallRules {
     /** Brazil gives this prefix to telemarketing. The country code can replace the zero. */
     private static final List<String> TELEMARKETING_PREFIXES = List.of("0303", "+550303", "+55303");
@@ -53,6 +53,11 @@ final class CallRules {
         if (settings.isOn(SpamSettings.INSISTENT) && isInsistent(number)) return "Many calls in one day";
         if (settings.isOn(SpamSettings.GOOGLE_LIST) && SpamNumbers.of(context).contains(caller.international)) {
             return "In the spam list of Google";
+        }
+        // Last, so that Google gets only the numbers that no other rule knows.
+        if (SpamCheck.isAvailable() && settings.isOn(SpamSettings.GOOGLE_CHECK)
+                && SpamCheck.isSpam(caller.international, settings.country())) {
+            return "Google says that it is spam";
         }
         return null;
     }

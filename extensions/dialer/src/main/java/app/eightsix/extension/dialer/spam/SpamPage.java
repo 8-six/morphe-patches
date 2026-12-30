@@ -82,18 +82,26 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
                 "Your contacts and the numbers that you called always pass");
 
         SpamList.restoreSchedule(getActivity());
-        if (SpamList.isAvailable()) addList(category(screen, "List of Google"));
+        if (!SpamList.isAvailable() && !SpamCheck.isAvailable()) return;
+
+        PreferenceCategory google = category(screen, "Google");
+        countries(google);
+        if (SpamList.isAvailable()) addList(google);
+        if (SpamCheck.isAvailable()) {
+            toggle(google, SpamSettings.GOOGLE_CHECK, "Ask Google about unknown numbers",
+                    "Google gets the number that calls you, your country and your IP address, but not your number or "
+                            + "account. Contacts and numbers that a rule knows stay on the phone.");
+        }
     }
 
     private void addList(PreferenceCategory list) {
         toggle(list, SpamSettings.GOOGLE_LIST, "Block the numbers in the list",
                 "Phone downloads the list and searches it on the phone. Google gets your country and IP address, "
                         + "but not who calls you.");
-        countries(list);
-        choice(list, SpamSettings.INTERVAL_HOURS, "Update the list", "24",
+        Preference interval = choice(list, SpamSettings.INTERVAL_HOURS, "Update the list", "24",
                 List.of("Every 6 hours", "Every 12 hours", "Every day", "Every week", "Only when I select it"),
                 List.of("6", "12", "24", "168", "0"));
-        toggle(list, SpamSettings.WIFI_ONLY, "Only on Wi-Fi", "The list uses about 0.4 MB");
+        Preference wifiOnly = toggle(list, SpamSettings.WIFI_ONLY, "Only on Wi-Fi", "The list uses about 0.4 MB");
 
         update = new Preference(getActivity());
         update.setTitle("Update now");
@@ -106,8 +114,8 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
         list.addPreference(update);
         showStatus();
 
-        for (int index = 1; index < list.getPreferenceCount(); index++) {
-            list.getPreference(index).setDependency(SpamSettings.GOOGLE_LIST);
+        for (Preference preference : List.of(interval, wifiOnly, update)) {
+            preference.setDependency(SpamSettings.GOOGLE_LIST);
         }
     }
 
@@ -150,13 +158,14 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
         return category;
     }
 
-    private void toggle(PreferenceCategory category, String key, String title, String summary) {
+    private Preference toggle(PreferenceCategory category, String key, String title, String summary) {
         SwitchPreference preference = new SwitchPreference(getActivity());
         preference.setKey(key);
         preference.setTitle(title);
         preference.setSummary(summary);
         preference.setDefaultValue(SpamSettings.isOnByDefault(key));
         category.addPreference(preference);
+        return preference;
     }
 
     private void prefixes(PreferenceCategory category, String key, String title, String emptySummary) {
@@ -195,7 +204,7 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
         return new Locale("", code).getDisplayCountry();
     }
 
-    private void choice(PreferenceCategory category, String key, String title, String defaultValue,
+    private Preference choice(PreferenceCategory category, String key, String title, String defaultValue,
                         List<String> names, List<String> values) {
         ListPreference preference = new ListPreference(getActivity());
         preference.setKey(key);
@@ -206,5 +215,6 @@ public final class SpamPage extends PreferenceFragment implements SharedPreferen
         preference.setDefaultValue(defaultValue);
         preference.setSummary("%s");
         category.addPreference(preference);
+        return preference;
     }
 }

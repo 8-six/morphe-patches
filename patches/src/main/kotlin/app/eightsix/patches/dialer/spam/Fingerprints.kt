@@ -6,8 +6,6 @@ import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.string
 
-private const val SPAM_LIST_CLASS = "$EXTENSION_PACKAGE/spam/SpamList;"
-
 /** Android calls it before the phone rings. */
 internal object OnScreenCallFingerprint : Fingerprint(
     definingClass = "Lcom/android/dialer/externals/androidapis/telecom/callscreeningservice/DialerCallScreeningService;",
@@ -41,6 +39,17 @@ internal object DownloadSpamListFingerprint : Fingerprint(
     ),
 )
 
-internal object IsSpamListAvailableFingerprint : Fingerprint(definingClass = SPAM_LIST_CLASS, name = "isAvailable")
+internal object IsSpamListAvailableFingerprint : Fingerprint(
+    definingClass = "$EXTENSION_PACKAGE/spam/SpamList;",
+    name = "isAvailable",
+)
 
-internal object GetApiKeyFingerprint : Fingerprint(definingClass = SPAM_LIST_CLASS, name = "apiKey")
+internal object IsSpamCheckAvailableFingerprint : Fingerprint(
+    definingClass = "$EXTENSION_PACKAGE/spam/SpamCheck;",
+    name = "isAvailable",
+)
+
+internal object GetApiKeyFingerprint : Fingerprint(
+    definingClass = "$EXTENSION_PACKAGE/spam/GoogleServer;",
+    name = "apiKey",
+)
