@@ -16,8 +16,15 @@ work.
 
 1. Open the settings of Gboard and select "Dictionary downloads".
 2. Select a language. The browser opens the file.
-3. If the browser shows text, select "Download" in the menu of the browser. This step is not tested on a phone.
+3. If the browser shows text, select "Download" in the menu of the browser.
 4. Go back to Gboard and select "Import files".
+
+## Change the connected groups
+
+Open the settings of Gboard and select "Connected groups". The page changes each part of the keyboard, the space between
+the parts and their corners. It can also divide the toolbar with separators.
+
+Themes without key borders keep their keys as they are.
 
 ## Build
 
